@@ -1,0 +1,2043 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261227095034
+Username: STARFAUX\icecr
+RunAs User: STARFAUX\icecr
+Configuration Name: 
+Machine: STARFAUX (Microsoft Windows NT 10.0.26300.0)
+Host Application: powershell.exe -NoExit -ExecutionPolicy Bypass -File C:\Program Files\JetBrains\PyCharm 2026.3.2\plugins\terminal\shell-integrations\powershell\powershell-integration.ps1
+Process ID: 6972
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\icecr\PycharmProjects\ironclad\IRONCLAD_AUDIT_20261227_095033.txt
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>function Section($Name) {
+    Write-Host "`n==================================================" -ForegroundColor Cyan
+    Write-Host " $Name" -ForegroundColor Yellow
+    Write-Host "==================================================" -ForegroundColor Cyan
+}
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># IRONCLAD FLEET | COMPREHENSIVE READ-ONLY SYSTEM AUDIT
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># Platform: Windows / PyCharm / PowerShell
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># Target: C:\Users\icecr\PycharmProjects\ironclad
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># Mode: OBSERVE + VERIFY + REPORT
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$ErrorActionPreference = "Continue"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$Project = "C:\Users\icecr\PycharmProjects\ironclad"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$Timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$Report = Join-Path $Project "IRONCLAD_AUDIT_$Timestamp.txt"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Set-Location $Project
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Start-Transcript -Path $Report -Force
+Transcript started, output file is C:\Users\icecr\PycharmProjects\ironclad\IRONCLAD_AUDIT_20261227_095131.txt
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>function Section($Name) {
+    Write-Host "`n==================================================" -ForegroundColor Cyan
+    Write-Host " $Name" -ForegroundColor Yellow
+    Write-Host "==================================================" -ForegroundColor Cyan
+}
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>function Inspect-Patterns {
+    param(
+        [string]$Title,
+        [string[]]$Patterns
+    )
+
+    Section $Title
+
+    $Files = @(
+        Get-ChildItem -Path $Project -Recurse -File -ErrorAction SilentlyContinue |
+        Where-Object {
+            $_.Extension -in @(".js", ".html", ".json", ".md", ".css") -and
+            $_.FullName -notmatch '[\\/](node_modules|\.git|\.idea)[\\/]'
+        }
+    )
+
+    if ($Files.Count -eq 0) {
+        Write-Host "No matching source files found."
+        return
+    }
+
+    foreach ($Pattern in $Patterns) {
+        Write-Host "`nPATTERN: $Pattern" -ForegroundColor Green
+
+        $Matches = @(
+            $Files |
+            Select-String -Pattern $Pattern -SimpleMatch -ErrorAction SilentlyContinue |
+            Select-Object -First 20
+        )
+
+        if ($Matches.Count -eq 0) {
+            Write-Host "No matches found."
+        }
+        else {
+            $Matches | ForEach-Object {
+                $Relative = $_.Path.Replace($Project, "")
+                $Preview = $_.Line.Trim()
+
+                if ($Preview.Length -gt 180) {
+                    $Preview = $Preview.Substring(0,180) + "..."
+                }
+
+                Write-Host "${Relative}:$($_.LineNumber) $Preview"
+            }
+        }
+    }
+}
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 1. ENVIRONMENT
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Section "01RONMENT"
+
+==================================================
+ 01RONMENT
+==================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Computer: $env:COMPUTERNAME"
+Computer: STARFAUX
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "PowerShell: $($PSVersionTable.PSVersion)"
+PowerShell: 5.1.26100.10248
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Operating System:"
+Operating System:
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Get-CimInstance Win32_OperatingSystem |
+Select-Object Caption, Version, OSArchitecture |
+Format-List
+
+
+Caption        : Microsoft Windows 11 Home
+Version        : 10.0.26300
+OSArchitecture : 64-bit
+
+
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Node:"
+Node:
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>node --version
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "NPM:"
+NPM:
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>npm.cmd --version
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 2. PROJECT STRUCTURE
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Section "02 | PROJECT STRUCTURE"
+
+==================================================
+ 02 | PROJECT STRUCTURE
+==================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Get-ChildItem -Force |
+Select-Object Mode, Length, Name |
+Format-Table -AutoSize
+
+Mode   Length Name
+----   ------ ----
+d--h--        .git
+d-----        .idea
+d-----        node_modules
+-a---- 537    .env.example
+-a---- 68     .gitignore
+-a---- 84092  index.html
+-a---- 39397  ironclad-fleet-v3.zip
+-a---- 1396   IRONCLAD_AUDIT_20261227_095033.txt
+-a---- 903    IRONCLAD_AUDIT_20261227_095131.txt
+-a---- 59469  package-lock.json
+-a---- 1201   package.json
+-a---- 7159   README.md
+-a---- 8062   server.js
+
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "`nSource files:"
+
+Source files:
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Get-ChildItem -Recurse -File |
+Where-Object {
+    $_.FullName -notmatch 'node_modules|\.git|\.idea[\\/]'
+} |
+Select-Object FullName, Length |
+Format-Table -AutoSize
+
+FullName                                                                   Length
+--------                                                                   ------
+C:\Users\icecr\PycharmProjects\ironclad\.env.example                          537
+C:\Users\icecr\PycharmProjects\ironclad\index.html                          84092
+C:\Users\icecr\PycharmProjects\ironclad\ironclad-fleet-v3.zip               39397
+C:\Users\icecr\PycharmProjects\ironclad\IRONCLAD_AUDIT_20261227_095033.txt   1396
+C:\Users\icecr\PycharmProjects\ironclad\IRONCLAD_AUDIT_20261227_095131.txt    903
+C:\Users\icecr\PycharmProjects\ironclad\package-lock.json                   59469
+C:\Users\icecr\PycharmProjects\ironclad\package.json                         1201
+C:\Users\icecr\PycharmProjects\ironclad\README.md                            7159
+C:\Users\icecr\PycharmProjects\ironclad\server.js                            8062
+
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 3. PACKAGE CONFIGURATION
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Section "03 | PACKAGE CONFIGURATION"
+
+==================================================
+ 03 | PACKAGE CONFIGURATION
+==================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>if (Test-Path ".\package.json") {
+    $Package = Get-Content ".\package.json" -Raw | ConvertFrom-Json
+
+    Write-Host "Name: $($Package.name)"
+    Write-Host "Version: $($Package.version)"
+    Write-Host "Entry: $($Package.main)"
+
+    Write-Host "`nScripts:"
+    $Package.scripts | Format-List
+
+    Write-Host "`nDependencies:"
+    $Package.dependencies | Format-List
+
+    Write-Host "`nDevelopment Dependencies:"
+    $Package.devDependencies | Format-List
+}
+Name: ironclad-diesel-scanner
+Version: 2.0.0
+Entry: src/index.js
+
+Scripts:
+
+
+dev   : node server.js
+build : node build.js
+start : node server.js
+test  : node test/sim.test.js
+
+
+
+
+Dependencies:
+
+
+express                     : ^4.18.2
+ws                          : ^8.16.0
+serialport                  : ^12.0.0
+@serialport/parser-readline : ^12.0.0
+cors                        : ^2.8.5
+dotenv                      : ^16.4.5
+
+
+
+
+Development Dependencies:
+
+
+nodemon : ^3.0.3
+
+
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 4. DEPENDENCY HEALTH
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Section "04 | DEPENDENCY HEALTH"
+
+==================================================
+ 04 | DEPENDENCY HEALTH
+==================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>npm.cmd ls --depth=0
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 5. SERVER VALIDATION
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Section "05 | SERVER VALIDATION"
+
+==================================================
+ 05 | SERVER VALIDATION
+==================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>if (Test-Path ".\server.js") {
+    node --check ".\server.js"
+
+    Write-Host "`nServer file:"
+    Get-Item ".\server.js" |
+    Select-Object Name, Length, LastWriteTime |
+    Format-List
+}
+
+
+Server file:
+
+
+Name          : server.js
+Length        : 8062
+LastWriteTime : 12/27/2026 9:22:48 AM
+
+
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 6. SIMULATION ENGINE
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Inspect-Patterns "06 | SIMULATION ENGINE" @(
+    "simulate",
+    "simulation",
+    "SIMULATED",
+    "setInterval",
+    "Math.random",
+    "telemetry",
+    "truck",
+    "fleet"
+)
+
+==================================================
+ 06 | SIMULATION ENGINE
+==================================================
+
+PATTERN: simulate
+\index.html:291 <button class="ftbtn act" id="btn-sim-all" onclick="toggleSimAll()">▶ Simulate All</button>
+\index.html:1048 document.getElementById('btn-sim-all').textContent='▶ Simulate All';
+\index.html:1057 document.getElementById('hd-conn-lbl').textContent='SIMULATED';
+
+PATTERN: simulation
+\index.html:470 <div class="ac-icon">🖥</div><div class="ac-name">Simulation</div>
+\index.html:995 SIMULATION
+\index.html:1220 if(!SNAPSHOTS.length){el.innerHTML='<div class="no-snaps">No failure events yet. Run simulation to accumulate part wear.</div>';return;}
+\index.html:1490 addAIMsg('sys','IRONCLAD Fleet v3. Parts health + predictive TTF + failure snapshots active. Start simulation to begin wear accumulation.');
+\README.md:19 - **Simulation mode** — realistic Class-8 operating cycles (idle, warmup, cruise, load, DPF regen, coast) with thermal lag physics
+\README.md:29 Open `index.html` in Chrome or Edge. Enable simulation or connect an ELM327 via Web Serial.
+\README.md:103 // Standalone simulation
+\README.md:152 ## Simulation Modes
+\server.js:203 // ── Simulation mode (server-side broadcast) ──────────────────
+\server.js:230 broadcast({ type: 'status', msg: 'Server simulation started.' });
+\server.js:235 broadcast({ type: 'status', msg: 'Simulation stopped.' });
+
+PATTERN: SIMULATED
+\index.html:1057 document.getElementById('hd-conn-lbl').textContent='SIMULATED';
+
+PATTERN: setInterval
+\index.html:1058 simTimer=setInterval(()=>{
+\server.js:163 pidLoopTimer = setInterval(() => {
+\server.js:210 simTimer = setInterval(() => {
+
+PATTERN: Math.random
+\index.html:573 online:false, phase: Math.random()*100,
+\index.html:577 dtcs:[], vin:'1XPBD49X'+String(Math.floor(Math.random()*9e8)).padStart(9,'0'),
+\index.html:1003 const m=MODES[modeIdx], d=t.data, p=t.phase, r=()=>Math.random();
+\server.js:213 rpm:      Math.max(650, 800 + Math.sin(simPhase * 0.4) * 200 + Math.random() * 30),
+\server.js:214 load:     30 + Math.sin(simPhase * 0.3) * 25 + Math.random() * 5,
+\server.js:215 coolant:  82 + Math.sin(simPhase * 0.15) * 12 + Math.random() * 2,
+\server.js:216 intake:   35 + Math.sin(simPhase * 0.2) * 10 + Math.random() * 3,
+\server.js:217 oilTemp:  95 + Math.sin(simPhase * 0.1) * 8  + Math.random() * 2,
+\server.js:218 maf:      40 + (800 / 1500) * 160 + Math.random() * 8,
+\server.js:219 fuelPres: 120 + Math.random() * 40,
+\server.js:227 data.boost = 12 + (data.load / 100) * 28 + Math.random() * 2;
+
+PATTERN: telemetry
+No matches found.
+
+PATTERN: truck
+\index.html:48 #eng-truck-label{position:absolute;top:12px;left:16px;font-family:var(--mono);font-size:.65rem;letter-spacing:.12em;color:var(--g1);text-shadow:0 0 12px var(--g1);display:flex;flex...
+\index.html:49 #eng-truck-label span{color:var(--textDim);}
+\index.html:89 .truck-grid{padding:8px 10px;display:flex;flex-direction:column;gap:5px;}
+\index.html:90 .truck-card{border:1px solid var(--borderB);border-radius:3px;background:rgba(0,255,65,.02);cursor:pointer;transition:all .2s;overflow:hidden;}
+\index.html:91 .truck-card:hover{border-color:rgba(0,255,65,.3);background:rgba(0,255,65,.04);}
+\index.html:92 .truck-card.selected{border-color:var(--g1);background:rgba(0,255,65,.07);box-shadow:0 0 14px rgba(0,255,65,.12);}
+\index.html:130 .snap-truck{font-size:.6rem;font-family:var(--mono);color:var(--textDim);}
+\index.html:258 <div id="eng-truck-label">
+\index.html:259 <strong id="etl-id">— SELECT TRUCK —</strong>
+\index.html:293 <button class="ftbtn" onclick="addTruck()">+ Add</button>
+\index.html:297 <div class="panel-scroll"><div class="truck-grid" id="truck-grid"></div></div>
+\index.html:315 Select truck → live part wear, health %, projected TTF
+\index.html:325 <div class="sec-label">Target Truck</div>
+\index.html:327 <span class="stress-label">Truck</span>
+\index.html:328 <select class="write-input" id="stress-truck-sel" style="flex:1"></select>
+\index.html:380 <div class="ttf-display" id="ttf-display">Select a truck and apply parameters to run predictive failure analysis.</div>
+\index.html:397 <div class="sec-label">Target Truck</div>
+\index.html:398 <div class="write-row"><span class="write-label">Select truck</span><select class="write-input" id="wr-truck-sel"></select></div>
+\index.html:524 let selectedTruck  = null;
+\index.html:534 const TRUCK_TEMPLATES = [
+
+PATTERN: fleet
+\index.html:6 <title>IRONCLAD Fleet — Diesel Diagnostic Scanner</title>
+\index.html:83 /* FLEET */
+\index.html:84 .fleet-toolbar{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--borderB);flex-shrink:0;flex-wrap:wrap;}
+\index.html:228 <h1>⬡ IRONCLAD FLEET</h1>
+\index.html:231 <div class="hpill"><div class="hdot" id="hd-fleet"></div><span id="hd-fleet-lbl">FLEET: 0 ONLINE</span></div>
+\index.html:238 <button class="tab active" onclick="switchTab('fleet')">Fleet</button>
+\index.html:288 <!-- FLEET -->
+\index.html:289 <div class="tpanel active" id="panel-fleet">
+\index.html:290 <div class="fleet-toolbar">
+\index.html:295 <button class="ftbtn" onclick="exportFleet()">⬇ Export</button>
+\index.html:506 <button id="ai-analyze-btn" onclick="aiAnalyzeAll()">⬡ Analyze Fleet</button>
+\index.html:510 <textarea id="ai-prompt" placeholder="Ask about fleet diagnostics, parts life, failures…"></textarea>
+\index.html:523 const FLEET = {};
+\index.html:581 TRUCK_TEMPLATES.forEach(t => { FLEET[t.id] = mkTruck(t); });
+\index.html:898 const td  = selectedTruck ? FLEET[selectedTruck].data  : ZERO_DATA();
+\index.html:899 const th  = selectedTruck ? FLEET[selectedTruck].health : ZERO_HEALTH();
+\index.html:1047 Object.values(FLEET).forEach(t=>{t.online=false;t.data=ZERO_DATA();t.forcedMode=null;});
+\index.html:1059 Object.values(FLEET).forEach(t=>simStep(t));
+\index.html:1114 if(!tid||!FLEET[tid]){el.textContent='Select a truck.';return;}
+\index.html:1115 const ttf=calcTTF(FLEET[tid]);
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 7. VEHICLE TELEMETRY
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Inspect-Patterns "07 | VEHICLE TELEMETRY" @(
+    "rpm",
+    "boost",
+    "coolant",
+    "oilTemp",
+    "fuelRail",
+    "dpf",
+    "egr",
+    "voltage",
+    "maf",
+    "engineLoad"
+)
+
+==================================================
+ 07 | VEHICLE TELEMETRY
+==================================================
+
+PATTERN: rpm
+\index.html:50 #eng-rpm-big{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:3;}
+\index.html:51 #eng-rpm-big .rval{font-size:2.8rem;font-weight:800;font-family:var(--sans);line-height:1;background:linear-gradient(135deg,var(--g1),var(--g3));-webkit-background-clip:text;-webki...
+\index.html:52 #eng-rpm-big .rlbl{font-size:.6rem;letter-spacing:.2em;color:var(--textDim);font-family:var(--mono);}
+\index.html:269 <div id="eng-rpm-big">
+\index.html:270 <div class="rval" id="eng-rpm-val">0</div>
+\index.html:271 <div class="rlbl">RPM</div>
+\index.html:352 <span class="stress-label">RPM</span>
+\index.html:353 <input type="range" class="stress-input" id="st-rpm" min="600" max="2400" value="800" oninput="stressUpdate('rpm',this.value)">
+\index.html:354 <span class="stress-val" id="stv-rpm">800</span>
+\index.html:355 <button class="stress-btn" onclick="stressApply('rpm')">APPLY</button>
+\index.html:405 <option value="010C">010C — Engine RPM</option>
+\index.html:544 rpm:0,load:0,throttle:0,speed:0,coolant:85,oilTemp:92,iat:30,turboInlet:40,
+\index.html:584 core:    [{k:'rpm',l:'Engine RPM',u:'rpm',min:0,max:2200,wH:2000,dH:2100},
+\index.html:638 // OIL BEARINGS — oil temp high + RPM stress
+\index.html:640 const rpmStress = Math.max(0, (d.rpm-1800)/600);
+\index.html:641 h.oilBearings.wear += DT * (1 + oilStress*4 + rpmStress*2);
+\index.html:900 const rpm = td.rpm||0;
+\index.html:901 const spd = (rpm/60)*2*Math.PI/60;
+\index.html:908 const injEmissive = Math.max(0,Math.sin(frame*spd+phase+Math.PI))*.9*(rpm/1000);
+\index.html:916 if(rpm>300){
+
+PATTERN: boost
+\index.html:60 .ebadge.boost{border-color:rgba(0,229,255,.3);color:var(--g3);}
+\index.html:265 <div class="ebadge boost" id="eb-boost">BOOST —</div>
+\index.html:334 <span class="stress-label">Boost spike</span>
+\index.html:335 <input type="range" class="stress-input" id="st-boost" min="0" max="55" value="0" oninput="stressUpdate('boost',this.value)">
+\index.html:336 <span class="stress-val" id="stv-boost">0 psi</span>
+\index.html:337 <button class="stress-btn" onclick="stressApply('boost')">APPLY</button>
+\index.html:545 fuelPres:120,maf:50,fuelRate:5,timing:8,boost:2,dpf:20,dpfDelta:1.2,egr:18,voltage:13.8,
+\index.html:550 turbo:      {h:1.0, wear:0, thermalCycles:0, boostHours:0},
+\index.html:596 after:   [{k:'boost',l:'Boost',u:'psi',min:0,max:50,wH:43,dH:47},
+\index.html:612 // TURBO — boost pressure + inlet temp stress
+\index.html:613 const boostStress = Math.max(0, (d.boost-30)/20);        // 0 below 30psi, 1 at 50psi
+\index.html:615 h.turbo.wear += DT * (1 + boostStress*3 + turboTempStress*2);
+\index.html:616 if(d.boost > 40) h.turbo.boostHours += DT;
+\index.html:951 turboGlow.intensity=(td.boost/50)*2.2;
+\index.html:953 turboMesh.rotation.y=frame*(td.boost/50)*.35;
+\index.html:956 document.getElementById('eb-boost').textContent='BOOST '+(td.boost||0).toFixed(1)+'psi';
+\index.html:1014 d.boost=m==='idle'?1+r()*.3:8+(d.load/100)*36+r()*2;
+\index.html:1015 d.maf=15+(d.rpm/2000)*220+(d.boost/50)*80+r()*8;
+\index.html:1018 d.turboInlet=38+(d.boost/50)*40+r()*4;
+\index.html:1026 d.iat=32+(d.boost/50)*28+Math.sin(p*.1)*4+r()*2;
+
+PATTERN: coolant
+\index.html:340 <span class="stress-label">Coolant temp</span>
+\index.html:341 <input type="range" class="stress-input" id="st-coolant" min="60" max="130" value="88" oninput="stressUpdate('coolant',this.value)">
+\index.html:342 <span class="stress-val" id="stv-coolant">88°C</span>
+\index.html:343 <button class="stress-btn" onclick="stressApply('coolant')">APPLY</button>
+\index.html:407 <option value="0105">0105 — Coolant Temp</option>
+\index.html:544 rpm:0,load:0,throttle:0,speed:0,coolant:85,oilTemp:92,iat:30,turboInlet:40,
+\index.html:556 coolantPump:{h:1.0, wear:0, overheatHours:0},
+\index.html:567 coolantPump: {label:'Coolant Pump',    maxH:40000, unit:'hr', failDTC:'P0217'},
+\index.html:588 thermal: [{k:'coolant',l:'Coolant',u:'°C',min:60,max:120,wH:102,dH:112},
+\index.html:618 // HEAD GASKET — coolant temp cycles
+\index.html:619 const coolStress = Math.max(0, (d.coolant-95)/20);       // 0 below 95, 1 at 115
+\index.html:621 if(d.coolant > 100) h.headGasket.overheatEvents += DT;
+\index.html:622 h.headGasket.thermalCycles += DT * Math.abs(d.coolant - 88) * 0.01;
+\index.html:650 // COOLANT PUMP — overheat events
+\index.html:651 const pumpStress = Math.max(0, (d.coolant-100)/20);
+\index.html:652 h.coolantPump.wear += DT * (1 + pumpStress*3);
+\index.html:653 if(d.coolant > 105) h.coolantPump.overheatHours += DT;
+\index.html:1024 d.coolant+=(tc-d.coolant)*.004+r()*.18;
+\index.html:1025 d.oilTemp+=(d.coolant+10-d.oilTemp)*.003+r()*.12;
+\index.html:1040 if(d.coolant>104&&!t.dtcs.find(x=>x.code==='P0217')) t.dtcs.push({code:'P0217',desc:'Engine Coolant Temp High'});
+
+PATTERN: oilTemp
+\index.html:365 <input type="range" class="stress-input" id="st-oilTemp" min="60" max="140" value="92" oninput="stressUpdate('oilTemp',this.value)">
+\index.html:366 <span class="stress-val" id="stv-oilTemp">92°C</span>
+\index.html:367 <button class="stress-btn" onclick="stressApply('oilTemp')">APPLY</button>
+\index.html:544 rpm:0,load:0,throttle:0,speed:0,coolant:85,oilTemp:92,iat:30,turboInlet:40,
+\index.html:589 {k:'oilTemp',l:'Oil Temp',u:'°C',min:60,max:130,wH:118,dH:126},
+\index.html:639 const oilStress = Math.max(0, (d.oilTemp-110)/20);       // 0 below 110, 1 at 130
+\index.html:642 if(d.oilTemp > 118) h.oilBearings.highTempHours += DT;
+\index.html:926 cylFires[ac].color.set(td.oilTemp>115?0xff1100:0xff5500);
+\index.html:1025 d.oilTemp+=(d.coolant+10-d.oilTemp)*.003+r()*.12;
+\index.html:1068 const STRESS_UNITS={'boost':'psi','coolant':'°C','fuelPres':' MPa','rpm':'','load':'%','oilTemp':'°C','dpf':'%'};
+\index.html:1099 ['boost','coolant','fuelPres','rpm','load','oilTemp','dpf'].forEach(k=>{
+\index.html:1102 const defaults={boost:0,coolant:88,fuelPres:130,rpm:800,load:50,oilTemp:92,dpf:20};
+\index.html:1159 <div class="tc-pid"><div class="tc-pid-l">OIL</div><div class="tc-pid-v${d.oilTemp>118?' d':''}">${fv(d.oilTemp,0)}°</div></div>
+\index.html:1259 {l:'BOOST',k:'boost',dec:1},{l:'CLT°',k:'coolant',dec:0},{l:'OIL°',k:'oilTemp',dec:0},
+\index.html:1338 const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+\server.js:217 oilTemp:  95 + Math.sin(simPhase * 0.1) * 8  + Math.random() * 2,
+
+PATTERN: fuelRail
+No matches found.
+
+PATTERN: dpf
+\index.html:370 <span class="stress-label">DPF Soot</span>
+\index.html:371 <input type="range" class="stress-input" id="st-dpf" min="0" max="100" value="20" oninput="stressUpdate('dpf',this.value)">
+\index.html:372 <span class="stress-val" id="stv-dpf">20%</span>
+\index.html:373 <button class="stress-btn" onclick="stressApply('dpf')">APPLY</button>
+\index.html:413 <option value="017C">017C — DPF Delta Pres</option>
+\index.html:427 <div class="write-row"><span class="write-label">DPF Force Regen</span><button class="write-btn wdanger" onclick="writeDPFRegen()">WRITE — REGEN</button></div>
+\index.html:545 fuelPres:120,maf:50,fuelRate:5,timing:8,boost:2,dpf:20,dpfDelta:1.2,egr:18,voltage:13.8,
+\index.html:553 dpfFilter:  {h:1.0, wear:0, regenCount:0, sootLoad:0},
+\index.html:564 dpfFilter:   {label:'DPF Filter',      maxH:200000,unit:'mi', failDTC:'P2463'},
+\index.html:597 {k:'dpf',l:'DPF Soot',u:'%',min:0,max:100,wH:72,dH:90},
+\index.html:598 {k:'dpfDelta',l:'DPF ΔP',u:'kPa',min:0,max:20,wH:12,dH:17},
+\index.html:632 // DPF — soot load direct driver
+\index.html:633 const dpfStress = d.dpf/100;
+\index.html:634 h.dpfFilter.wear += DT * (0.5 + dpfStress*4);
+\index.html:635 h.dpfFilter.sootLoad = d.dpf; // direct reading
+\index.html:636 if(d.dpf < 10 && h.dpfFilter.sootLoad > 80) h.dpfFilter.regenCount++;
+\index.html:771 dpfFilter:  new THREE.PointLight(0xaa2200, 0, 4),
+\index.html:826 // Exhaust / DPF area
+\index.html:842 failGlows.dpfFilter.position.set(0,.9,2.5); scene.add(failGlows.dpfFilter);
+\index.html:958 // DPF — exhaust glows darker/redder with soot load
+
+PATTERN: egr
+\index.html:428 <div class="write-row"><span class="write-label">EGR Reset</span><button class="write-btn wdanger" onclick="writeEGRReset()">WRITE — EGR RST</button></div>
+\index.html:545 fuelPres:120,maf:50,fuelRate:5,timing:8,boost:2,dpf:20,dpfDelta:1.2,egr:18,voltage:13.8,
+\index.html:555 egrValve:   {h:1.0, wear:0, cycleCount:0, carbonScore:0},
+\index.html:566 egrValve:    {label:'EGR Valve',       maxH:12000, unit:'hr', failDTC:'P0404'},
+\index.html:599 {k:'egr',l:'EGR',u:'%',min:0,max:40,wH:35,dH:39}],
+\index.html:644 // EGR VALVE — cycling and carbon
+\index.html:645 const egrCarbon = (d.egr/40)*DT*0.3;
+\index.html:646 h.egrValve.wear += DT * (0.8 + egrCarbon*5);
+\index.html:647 h.egrValve.carbonScore += egrCarbon;
+\index.html:648 h.egrValve.cycleCount += DT * 10;
+\index.html:773 egrValve:   new THREE.PointLight(0xff4400, 0, 3),
+\index.html:822 // EGR valve mesh
+\index.html:823 const egrMesh=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.5,8), mat(0x1a2818,0x001408,.3,.8));
+\index.html:824 egrMesh.position.set(-2.5,1.3,-1.8); eng.add(egrMesh);
+\index.html:844 failGlows.egrValve.position.copy(egrMesh.position); scene.add(failGlows.egrValve);
+\index.html:970 // EGR valve color
+\index.html:971 const egrStress=1-th.egrValve.h;
+\index.html:972 lerpColor(egrMesh, egrStress, 0x001408, 0x2a0800);
+\index.html:973 failGlows.egrValve.intensity=egrStress>0.6?(egrStress-0.6)*3:0;
+\index.html:1020 d.egr=m==='load'?4+r()*3:18+Math.sin(p*.3)*10;
+
+PATTERN: voltage
+\index.html:414 <option value="0142">0142 — Battery Voltage</option>
+\index.html:545 fuelPres:120,maf:50,fuelRate:5,timing:8,boost:2,dpf:20,dpfDelta:1.2,egr:18,voltage:13.8,
+\index.html:1019 d.voltage=13.8+Math.sin(p*.05)*.3+r()*.1;
+\index.html:1162 <div class="tc-pid"><div class="tc-pid-l">VOLT</div><div class="tc-pid-v">${fv(d.voltage,1)}V</div></div>
+\index.html:1261 {l:'VOLT',k:'voltage',dec:1},{l:'TIM°',k:'timing',dec:1},{l:'EGR%',k:'egr',dec:0},
+\index.html:1338 const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+\server.js:222 voltage:  13.8 + Math.sin(simPhase * 0.1) * 0.4,
+
+PATTERN: maf
+\index.html:409 <option value="0110">0110 — MAF Rate</option>
+\index.html:545 fuelPres:120,maf:50,fuelRate:5,timing:8,boost:2,dpf:20,dpfDelta:1.2,egr:18,voltage:13.8,
+\index.html:593 {k:'maf',l:'MAF',u:'g/s',min:0,max:500,wH:460,dH:490},
+\index.html:1015 d.maf=15+(d.rpm/2000)*220+(d.boost/50)*80+r()*8;
+\index.html:1260 {l:'MAF',k:'maf',dec:0},{l:'RAIL',k:'fuelPres',dec:0},{l:'DPF%',k:'dpf',dec:0},
+\index.html:1338 const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+\index.html:1353 function writeResetAdapts(){const t=getTargetTruck();if(!t)return;logWrite(`WRITE ${t.id}: LTFT, STFT, MAF learns cleared. Cycle key.`);}
+\README.md:17 - **Live PID monitor** — 20+ diesel-specific PIDs: boost, fuel rail, DPF soot, EGR, oil temp, injector timing, MAF
+\README.md:127 | 0110  | MAF                 | g/s   |
+\server.js:218 maf:      40 + (800 / 1500) * 160 + Math.random() * 8,
+
+PATTERN: engineLoad
+No matches found.
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 8. OBD2 / J1939 INTEGRATION
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Inspect-Patterns "08 | VEHICLE PROTOCOLS" @(
+    "OBD",
+    "J1939",
+    "CAN",
+    "ELM327",
+    "NEXIQ",
+    "serialport",
+    "WebSerial",
+    "navigator.serial",
+    "bluetooth"
+)
+
+==================================================
+ 08 | VEHICLE PROTOCOLS
+==================================================
+
+PATTERN: OBD
+\index.html:446 <div class="ac-desc">OBD2. Web Serial API. Chrome/Edge.</div>
+\index.html:455 <div class="ac-icon">📶</div><div class="ac-name">Bluetooth OBD</div>
+\index.html:460 <div class="ac-icon">📡</div><div class="ac-name">WiFi OBD</div>
+\index.html:1387 logWrite('Bluetooth OBD connected.');
+\index.html:1390 logWrite(`WiFi OBD: ws://${document.getElementById('adp-wifi-ip').value||'192.168.0.10:35000'} — bridge required.`);
+\package.json:4 "description": "IRONCLAD — Live diesel OBD2/J1939 diagnostic scanner with 3D engine mapper and BYOAI Claude integration",
+\package.json:16 "obd2", "j1939", "diesel", "class8", "can-bus",
+\README.md:3 **Live diesel OBD2/J1939 diagnostic scanner with 3D engine mapper and BYOAI Claude integration**
+\README.md:16 - **OBD2 + J1939 dual-mode** — ELM327 via Web Serial API (light duty) + Node.js Serialport bridge for Nexiq USB-Link 2 (Class-8 J1939)
+\README.md:49 ### ELM327 (OBD2 light duty / diesel passenger)
+\README.md:51 1. Plug ELM327 USB adapter into OBD2 port
+\README.md:98 const { IRONCLADBridge, SimEngine, OBDParser, J1939Decoder } = require('ironclad-diesel-scanner');
+\README.md:108 // OBD2 line parse
+\README.md:109 const pid = OBDParser.parseLine('41 0C 1A F8');
+\README.md:148 The system prompt primes Claude as a Class-8 diesel specialist with J1939/OBD-II knowledge. Full conversation history maintained per session.
+\server.js:3 * Express HTTP + WebSocket bridge for OBD2/J1939 → browser
+\server.js:78 case 'send_obd':
+\server.js:79 sendOBDCommand(msg.cmd);
+\server.js:100 let obdParser  = null;
+\server.js:116 obdParser  = activePort.pipe(new ReadlineParser({ delimiter: '\r' }));
+
+PATTERN: J1939
+\index.html:451 <div class="ac-desc">Class-8 J1939. RP1210. Node.js bridge.</div>
+\index.html:483 <option value="500000">500000 (J1939)</option>
+\index.html:492 <option value="A">SAE J1939 250K</option>
+\index.html:1466 system:'You are IRONCLAD AI — Class-8 diesel fleet diagnostics expert. J1939, SAE J1979, RP1210, predictive maintenance. You receive live PID data plus parts health % and time-to-f...
+\package.json:4 "description": "IRONCLAD — Live diesel OBD2/J1939 diagnostic scanner with 3D engine mapper and BYOAI Claude integration",
+\package.json:16 "obd2", "j1939", "diesel", "class8", "can-bus",
+\README.md:3 **Live diesel OBD2/J1939 diagnostic scanner with 3D engine mapper and BYOAI Claude integration**
+\README.md:16 - **OBD2 + J1939 dual-mode** — ELM327 via Web Serial API (light duty) + Node.js Serialport bridge for Nexiq USB-Link 2 (Class-8 J1939)
+\README.md:18 - **Fault code decoder** — SAE J1979 Mode 03 DTC parse + J1939 DM1 SPN/FMI decode with severity mapping
+\README.md:55 ### Nexiq USB-Link 2 (Class-8 J1939)
+\README.md:59 3. Set `J1939_MODE=nexiq` in `.env`
+\README.md:98 const { IRONCLADBridge, SimEngine, OBDParser, J1939Decoder } = require('ironclad-diesel-scanner');
+\README.md:112 // J1939 DTC decode
+\README.md:113 const dtcs = J1939Decoder.decodeDM1(canFrameBuffer);
+\README.md:136 | +10   | J1939 SPN extension | —     |
+\README.md:148 The system prompt primes Claude as a Class-8 diesel specialist with J1939/OBD-II knowledge. Full conversation history maintained per session.
+\server.js:3 * Express HTTP + WebSocket bridge for OBD2/J1939 → browser
+
+PATTERN: CAN
+\index.html:6 <title>IRONCLAD Fleet — Diesel Diagnostic Scanner</title>
+\index.html:45 #eng-canvas{display:block;width:100%;height:100%;}
+\index.html:253 <canvas id="eng-canvas"></canvas>
+\index.html:490 <option value="6">ISO 15765-4 CAN 500K</option>
+\index.html:491 <option value="7">ISO 15765-4 CAN 250K</option>
+\index.html:743 const cvs  = document.getElementById('eng-canvas');
+\index.html:745 const renderer = new THREE.WebGLRenderer({canvas:cvs, antialias:true, alpha:false});
+\index.html:788 // Head gasket — separate mesh so we can stress-color it
+\package-lock.json:2 "name": "ironclad-diesel-scanner",
+\package-lock.json:8 "name": "ironclad-diesel-scanner",
+\package-lock.json:1401 "integrity": "sha512-x0RTqQel6g5SY7Lg6ZreMmsOzncHFU7nhnRWkKgWuMTu5NN0DR5oruckMqRvacAN9d5w6ARnRBXl9xhDCgfMeA==",
+\package.json:2 "name": "ironclad-diesel-scanner",
+\package.json:4 "description": "IRONCLAD — Live diesel OBD2/J1939 diagnostic scanner with 3D engine mapper and BYOAI Claude integration",
+\package.json:16 "obd2", "j1939", "diesel", "class8", "can-bus",
+\README.md:3 **Live diesel OBD2/J1939 diagnostic scanner with 3D engine mapper and BYOAI Claude integration**
+\README.md:8 ![npm](https://img.shields.io/npm/v/ironclad-diesel-scanner)
+\README.md:98 const { IRONCLADBridge, SimEngine, OBDParser, J1939Decoder } = require('ironclad-diesel-scanner');
+\README.md:113 const dtcs = J1939Decoder.decodeDM1(canFrameBuffer);
+
+PATTERN: ELM327
+\index.html:444 <div class="adapter-card" id="adp-elm327" onclick="selectAdapter('elm327')">
+\index.html:445 <div class="ac-icon">🔌</div><div class="ac-name">ELM327 USB</div>
+\index.html:447 <div class="ac-status na" id="adp-elm327-s">Not connected</div>
+\index.html:456 <div class="ac-desc">ELM327 BT. Web Bluetooth. Experimental.</div>
+\index.html:461 <div class="ac-desc">TCP → ELM327 WiFi. Enter IP:port.</div>
+\index.html:481 <option value="38400">38400 (ELM327 std)</option>
+\index.html:1370 if(type==='elm327'){
+\index.html:1375 document.getElementById('adp-elm327-s').textContent='Connected';
+\index.html:1376 document.getElementById('adp-elm327-s').className='ac-status ok';
+\index.html:1378 document.getElementById('hd-conn-lbl').textContent='ELM327 LIVE';
+\index.html:1379 logWrite('ELM327 connected.');
+\package.json:17 "diagnostics", "three.js", "elm327", "nexiq",
+\README.md:16 - **OBD2 + J1939 dual-mode** — ELM327 via Web Serial API (light duty) + Node.js Serialport bridge for Nexiq USB-Link 2 (Class-8 J1939)
+\README.md:29 Open `index.html` in Chrome or Edge. Enable simulation or connect an ELM327 via Web Serial.
+\README.md:49 ### ELM327 (OBD2 light duty / diesel passenger)
+\README.md:51 1. Plug ELM327 USB adapter into OBD2 port
+\README.md:87 │  │  (physics)   │  │  ELM327      │                │
+\server.js:120 initELM327();
+\server.js:146 // ELM327 init sequence
+\server.js:148 async function initELM327() {
+
+PATTERN: NEXIQ
+\index.html:449 <div class="adapter-card" id="adp-nexiq" onclick="selectAdapter('nexiq')">
+\index.html:450 <div class="ac-icon">⚡</div><div class="ac-name">Nexiq USB-Link 2</div>
+\index.html:452 <div class="ac-status na" id="adp-nexiq-s">Not connected</div>
+\index.html:1392 }else if(type==='nexiq'){
+\index.html:1393 logWrite('Nexiq: Node.js server + RP1210 drivers. npm start.');
+\index.html:1394 document.getElementById('adp-nexiq-s').textContent='Server required';
+\package.json:17 "diagnostics", "three.js", "elm327", "nexiq",
+\README.md:16 - **OBD2 + J1939 dual-mode** — ELM327 via Web Serial API (light duty) + Node.js Serialport bridge for Nexiq USB-Link 2 (Class-8 J1939)
+\README.md:33 ### Node.js bridge (for Nexiq / physical serial)
+\README.md:55 ### Nexiq USB-Link 2 (Class-8 J1939)
+\README.md:57 1. Install Nexiq RP1210 drivers from [nexiq.com](https://nexiq.com)
+\README.md:58 2. Set `SERIAL_PORT` in `.env` to the Nexiq virtual COM port
+\README.md:59 3. Set `J1939_MODE=nexiq` in `.env`
+\README.md:88 │  └──────────────┘  │  / Nexiq     │                │
+
+PATTERN: serialport
+\package-lock.json:12 "@serialport/parser-readline": "^12.0.0",
+\package-lock.json:16 "serialport": "^12.0.0",
+\package-lock.json:26 "node_modules/@serialport/binding-mock": {
+\package-lock.json:28 "resolved": "https://registry.npmjs.org/@serialport/binding-mock/-/binding-mock-10.2.2.tgz",
+\package-lock.json:32 "@serialport/bindings-interface": "^1.2.1",
+\package-lock.json:39 "node_modules/@serialport/binding-mock/node_modules/debug": {
+\package-lock.json:56 "node_modules/@serialport/binding-mock/node_modules/ms": {
+\package-lock.json:62 "node_modules/@serialport/bindings-cpp": {
+\package-lock.json:64 "resolved": "https://registry.npmjs.org/@serialport/bindings-cpp/-/bindings-cpp-12.0.1.tgz",
+\package-lock.json:69 "@serialport/bindings-interface": "1.2.2",
+\package-lock.json:70 "@serialport/parser-readline": "11.0.0",
+\package-lock.json:79 "url": "https://opencollective.com/serialport/donate"
+\package-lock.json:82 "node_modules/@serialport/bindings-cpp/node_modules/@serialport/parser-delimiter": {
+\package-lock.json:84 "resolved": "https://registry.npmjs.org/@serialport/parser-delimiter/-/parser-delimiter-11.0.0.tgz",
+\package-lock.json:91 "url": "https://opencollective.com/serialport/donate"
+\package-lock.json:94 "node_modules/@serialport/bindings-cpp/node_modules/@serialport/parser-readline": {
+\package-lock.json:96 "resolved": "https://registry.npmjs.org/@serialport/parser-readline/-/parser-readline-11.0.0.tgz",
+\package-lock.json:100 "@serialport/parser-delimiter": "11.0.0"
+\package-lock.json:106 "url": "https://opencollective.com/serialport/donate"
+\package-lock.json:109 "node_modules/@serialport/bindings-cpp/node_modules/debug": {
+
+PATTERN: WebSerial
+\package.json:18 "webserial", "anthropic", "claude", "ironclad", "codedkota"
+
+PATTERN: navigator.serial
+\index.html:1373 const port=await navigator.serial.requestPort();
+
+PATTERN: bluetooth
+\index.html:454 <div class="adapter-card" id="adp-bt" onclick="selectAdapter('bluetooth')">
+\index.html:455 <div class="ac-icon">📶</div><div class="ac-name">Bluetooth OBD</div>
+\index.html:456 <div class="ac-desc">ELM327 BT. Web Bluetooth. Experimental.</div>
+\index.html:1381 }else if(type==='bluetooth'){
+\index.html:1382 if(!('bluetooth'in navigator)){logWrite('Web Bluetooth unavailable.');return;}
+\index.html:1384 await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['0000fff0-0000-1000-8000-00805f9b34fb']});
+\index.html:1387 logWrite('Bluetooth OBD connected.');
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 9. DIAGNOSTIC READ OPERATIONS
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Inspect-Patterns "09 | DIAGNOSTIC READS" @(
+    "010C",
+    "010D",
+    "0105",
+    "0104",
+    "0110",
+    "0123",
+    "015C",
+    "015D",
+    "017C",
+    "0142",
+    "VIN",
+    "freeze",
+    "readDTC"
+)
+
+==================================================
+ 09 | DIAGNOSTIC READS
+==================================================
+
+PATTERN: 010C
+\index.html:405 <option value="010C">010C — Engine RPM</option>
+\index.html:1338 const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+\README.md:123 | 010C  | Engine RPM          | rpm   |
+\server.js:157 const PID_POLL = ['010C','010D','0105','010F','0104','0111','010B','0145'];
+
+PATTERN: 010D
+\index.html:406 <option value="010D">010D — Vehicle Speed</option>
+\index.html:1338 const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+\README.md:124 | 010D  | Vehicle Speed       | km/h  |
+\server.js:157 const PID_POLL = ['010C','010D','0105','010F','0104','0111','010B','0145'];
+
+PATTERN: 0105
+\index.html:407 <option value="0105">0105 — Coolant Temp</option>
+\index.html:1338 const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+\README.md:125 | 0105  | Coolant Temp        | °C    |
+\server.js:157 const PID_POLL = ['010C','010D','0105','010F','0104','0111','010B','0145'];
+
+PATTERN: 0104
+\index.html:408 <option value="0104">0104 — Engine Load</option>
+\index.html:1338 const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+\README.md:126 | 0104  | Engine Load         | %     |
+\server.js:157 const PID_POLL = ['010C','010D','0105','010F','0104','0111','010B','0145'];
+
+PATTERN: 0110
+\index.html:409 <option value="0110">0110 — MAF Rate</option>
+\index.html:756 scene.add(new THREE.AmbientLight(0x001104, 0.3));
+\index.html:1338 const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+\README.md:127 | 0110  | MAF                 | g/s   |
+
+PATTERN: 0123
+\index.html:410 <option value="0123">0123 — Fuel Rail Pres</option>
+\index.html:1338 const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+\README.md:129 | 0123  | Fuel Rail Pressure  | kPa   |
+
+PATTERN: 015C
+\index.html:411 <option value="015C">015C — Oil Temp</option>
+\index.html:1338 const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+\README.md:130 | 015C  | Engine Oil Temp     | °C    |
+
+PATTERN: 015D
+\index.html:412 <option value="015D">015D — Inj Timing</option>
+\index.html:1338 const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+\README.md:131 | 015D  | Fuel Inj Timing     | °     |
+
+PATTERN: 017C
+\index.html:413 <option value="017C">017C — DPF Delta Pres</option>
+\index.html:1338 const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+\README.md:133 | 017C  | DPF Delta Pressure  | Pa    |
+
+PATTERN: 0142
+\index.html:414 <option value="0142">0142 — Battery Voltage</option>
+\index.html:1338 const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+\README.md:135 | 0142  | Control Module V    | V     |
+
+PATTERN: VIN
+\index.html:416 <option value="09 02">09 02 — VIN</option>
+\index.html:420 <div class="write-row"><span class="write-label">Read VIN</span><button class="write-btn" onclick="readVIN()">READ VIN</button></div>
+\index.html:577 dtcs:[], vin:'1XPBD49X'+String(Math.floor(Math.random()*9e8)).padStart(9,'0'),
+\index.html:1309 id:t.id,name:t.name,vin:t.vin,engine:t.engine,
+\index.html:1340 else if(pid==='09 02') logWrite(`READ ${t.id} VIN → ${t.vin}`);
+\index.html:1344 function readVIN(){const t=getTargetTruck();if(!t)return;logWrite(`VIN ${t.id} → ${t.vin}`);}
+
+PATTERN: freeze
+\index.html:421 <div class="write-row"><span class="write-label">Freeze Frame</span><button class="write-btn" onclick="readFreezeFrame()">READ FREEZE</button></div>
+\index.html:1346 function readFreezeFrame(){
+\index.html:1349 logWrite(`FREEZE ${t.id}: RPM=${fv(d.rpm,0)} LOAD=${fv(d.load,1)}% CLT=${fv(d.coolant,0)}°C BOOST=${fv(d.boost,1)}psi DPF=${fv(d.dpf,0)}%`);
+
+PATTERN: readDTC
+No matches found.
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 10. DIAGNOSTIC WRITE OPERATIONS
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Inspect-Patterns "10 | DIAGNOSTIC WRITES" @(
+    "clearDTC",
+    "clearCodes",
+    "reset",
+    "regen",
+    "writeCommand",
+    "sendCommand",
+    "ATZ",
+    "ATSH",
+    "04"
+)
+
+==================================================
+ 10 | DIAGNOSTIC WRITES
+==================================================
+
+PATTERN: clearDTC
+\index.html:425 <div class="write-row"><span class="write-label">Clear DTCs</span><button class="write-btn wdanger" onclick="writeClearDTCs()">WRITE — CLEAR</button></div>
+\index.html:1195 <button class="dtc-clr" onclick="clearDTC('${selectedTruck}',${i})">CLR</button>
+\index.html:1304 function clearDTC(truckId,idx){FLEET[truckId].dtcs.splice(idx,1);renderAll();}
+\index.html:1352 function writeClearDTCs(){const t=getTargetTruck();if(!t)return;const n=t.dtcs.length;t.dtcs=[];logWrite(`WRITE ${t.id}: Cleared ${n} DTC(s).`);renderAll();}
+
+PATTERN: clearCodes
+No matches found.
+
+PATTERN: reset
+\index.html:377 <button class="stress-btn green" onclick="resetStress()">Reset</button>
+\index.html:426 <div class="write-row"><span class="write-label">Reset Adapts</span><button class="write-btn wdanger" onclick="writeResetAdapts()">WRITE — RESET</button></div>
+\index.html:428 <div class="write-row"><span class="write-label">EGR Reset</span><button class="write-btn wdanger" onclick="writeEGRReset()">WRITE — EGR RST</button></div>
+\index.html:1097 function resetStress(){
+\index.html:1107 logWrite('Stress parameters reset.');
+\index.html:1353 function writeResetAdapts(){const t=getTargetTruck();if(!t)return;logWrite(`WRITE ${t.id}: LTFT, STFT, MAF learns cleared. Cycle key.`);}
+\index.html:1355 function writeEGRReset(){const t=getTargetTruck();if(!t)return;t.data.egr=18;logWrite(`WRITE ${t.id}: EGR valve reset.`);}
+
+PATTERN: regen
+\index.html:427 <div class="write-row"><span class="write-label">DPF Force Regen</span><button class="write-btn wdanger" onclick="writeDPFRegen()">WRITE — REGEN</button></div>
+\index.html:553 dpfFilter:  {h:1.0, wear:0, regenCount:0, sootLoad:0},
+\index.html:636 if(d.dpf < 10 && h.dpfFilter.sootLoad > 80) h.dpfFilter.regenCount++;
+\index.html:997 const MODES=['idle','warmup','cruise','load','regen','coast'];
+\index.html:1010 case 'regen':  d.rpm=1100+r()*80; d.load=40+r()*8; d.speed=58+r()*6; d.fuelRate=28+r()*5; d.dpf=Math.max(5,d.dpf-.08); break;
+\index.html:1021 if(m!=='regen') d.dpf=Math.min(100,d.dpf+.003);
+\index.html:1354 function writeDPFRegen(){const t=getTargetTruck();if(!t)return;t.forcedMode=MODES.indexOf('regen');setTimeout(()=>{if(t)t.forcedMode=null;},30000);logWrite(`WRITE ${t.id}: DPF forc...
+\README.md:19 - **Simulation mode** — realistic Class-8 operating cycles (idle, warmup, cruise, load, DPF regen, coast) with thermal lag physics
+\README.md:160 | regen    | 1050–1150   | DPF regeneration cycle              |
+
+PATTERN: writeCommand
+No matches found.
+
+PATTERN: sendCommand
+No matches found.
+
+PATTERN: ATZ
+\server.js:147 const INIT_CMDS = ['ATZ', 'ATE0', 'ATL0', 'ATSP0', 'ATCAF0'];
+
+PATTERN: ATSH
+No matches found.
+
+PATTERN: 04
+\index.html:32 @keyframes failpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.04)}}
+\index.html:56 .cyl-ind.worn{border-color:rgba(255,204,0,.6);color:var(--warn);}
+\index.html:91 .truck-card:hover{border-color:rgba(0,255,65,.3);background:rgba(0,255,65,.04);}
+\index.html:99 .tc-status.warn{background:rgba(255,204,0,.08);border-color:rgba(255,204,0,.25);color:var(--warn);}
+\index.html:111 .part-card.warn{border-color:rgba(255,204,0,.4);background:rgba(255,204,0,.04);}
+\index.html:125 .snap-card{border:1px solid rgba(255,26,26,.25);border-radius:3px;padding:8px 10px;background:rgba(255,26,26,.04);cursor:pointer;transition:all .2s;}
+\index.html:142 .stress-input{flex:1;min-width:60px;padding:4px 7px;font-size:.65rem;font-family:var(--mono);background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.2);border-radius:2px;colo...
+\index.html:175 .write-input{flex:1;min-width:80px;padding:4px 7px;font-size:.66rem;font-family:var(--mono);background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.2);border-radius:2px;color...
+\index.html:187 .adapter-card:hover{border-color:rgba(0,255,65,.3);background:rgba(0,255,65,.04);}
+\index.html:203 #ai-key{flex:1;padding:4px 7px;font-size:.63rem;font-family:var(--mono);background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.2);border-radius:2px;color:var(--g1);outline:n...
+\index.html:209 .amsg.sys{background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.12);color:var(--textDim);font-family:var(--mono);}
+\index.html:214 #ai-prompt{flex:1;padding:5px 7px;font-size:.66rem;background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.15);border-radius:2px;color:var(--text);outline:none;resize:none;he...
+\index.html:408 <option value="0104">0104 — Engine Load</option>
+\index.html:538 {id:'T-004',name:'International LT — Unit 4', engine:'Cummins X15'},
+\index.html:566 egrValve:    {label:'EGR Valve',       maxH:12000, unit:'hr', failDTC:'P0404'},
+\index.html:751 scene.fog = new THREE.FogExp2(0x000000, 0.042);
+\index.html:756 scene.add(new THREE.AmbientLight(0x001104, 0.3));
+\index.html:785 const pan = new THREE.Mesh(new THREE.BoxGeometry(5.4,.55,2.4), mat(0x020804,0x000a03,.55,.68));
+\index.html:807 const inj=new THREE.Mesh(new THREE.CylinderGeometry(.055,.04,.55,8), mat(0x203828,0x002a10,.2,.94));
+\index.html:846 const grid3d=new THREE.GridHelper(32,32,0x002208,0x001004);
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 11. SAFETY AND AUTHORIZATION
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Inspect-Patterns "11 | SAFETY CONTROLS" @(
+    "authorization",
+    "permission",
+    "approve",
+    "confirm",
+    "readOnly",
+    "dryRun",
+    "audit",
+    "rollback",
+    "interlock",
+    "safety"
+)
+
+==================================================
+ 11 | SAFETY CONTROLS
+==================================================
+
+PATTERN: authorization
+No matches found.
+
+PATTERN: permission
+No matches found.
+
+PATTERN: approve
+No matches found.
+
+PATTERN: confirm
+No matches found.
+
+PATTERN: readOnly
+No matches found.
+
+PATTERN: dryRun
+No matches found.
+
+PATTERN: audit
+No matches found.
+
+PATTERN: rollback
+No matches found.
+
+PATTERN: interlock
+No matches found.
+
+PATTERN: safety
+No matches found.
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 12. AI INTEGRATION
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Inspect-Patterns "12 | AI INTEGRATION" @(
+    "anthropic",
+    "claude",
+    "apiKey",
+    "ANTHROPIC_API_KEY",
+    "AI",
+    "prompt",
+    "completion"
+)
+
+==================================================
+ 12 | AI INTEGRATION
+==================================================
+
+PATTERN: anthropic
+\index.html:1461 const res=await fetch('https://api.anthropic.com/v1/messages',{
+\index.html:1463 headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+\package.json:18 "webserial", "anthropic", "claude", "ironclad", "codedkota"
+
+PATTERN: claude
+\index.html:504 <label for="ai-key">Claude API Key</label>
+\index.html:1440 if(!key){addAIMsg('err','Paste Claude API key.');return;}
+\index.html:1443 await callClaude(key,buildFleetSnapshot(),true);
+\index.html:1452 await callClaude(key,buildFleetSnapshot()+'\n\nUser: '+p,false);
+\index.html:1455 async function callClaude(key,content,isAuto){
+\index.html:1465 model:'claude-sonnet-4-6',max_tokens:1000,
+\package.json:4 "description": "IRONCLAD — Live diesel OBD2/J1939 diagnostic scanner with 3D engine mapper and BYOAI Claude integration",
+\package.json:18 "webserial", "anthropic", "claude", "ironclad", "codedkota"
+\README.md:3 **Live diesel OBD2/J1939 diagnostic scanner with 3D engine mapper and BYOAI Claude integration**
+\README.md:20 - **BYOAI** — paste your Claude API key directly in the browser; zero server-side key storage; full conversation history; auto-analysis on demand
+\README.md:70 │  │  Three.js    │  │  PID UI    │  │  Claude AI  │ │
+\README.md:142 IRONCLAD uses **Bring Your Own AI** — your Claude API key never touches the server.
+\README.md:148 The system prompt primes Claude as a Class-8 diesel specialist with J1939/OBD-II knowledge. Full conversation history maintained per session.
+
+PATTERN: apiKey
+No matches found.
+
+PATTERN: ANTHROPIC_API_KEY
+No matches found.
+
+PATTERN: AI
+\index.html:32 @keyframes failpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.04)}}
+\index.html:40 #main{display:flex;flex:1;min-height:0;}
+\index.html:57 .cyl-ind.fail{border-color:var(--danger);background:rgba(255,26,26,.2);color:var(--danger);animation:blink .4s infinite;}
+\index.html:62 .ebadge.fail{border-color:rgba(255,26,26,.5);color:var(--danger);animation:blink .5s infinite;}
+\index.html:112 .part-card.critical{border-color:rgba(255,26,26,.5);background:rgba(255,26,26,.06);animation:failpulse 1s infinite;}
+\index.html:113 .part-card.failed{border-color:var(--danger);background:rgba(255,26,26,.12);}
+\index.html:197 /* AI */
+\index.html:198 #panel-ai{display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden;}
+\index.html:199 #panel-ai.active{display:flex;}
+\index.html:200 #ai-inner{display:flex;flex-direction:column;flex:1;min-height:0;}
+\index.html:201 #ai-key-row{padding:7px 12px;border-bottom:1px solid var(--borderB);display:flex;gap:7px;align-items:center;flex-shrink:0;}
+\index.html:202 #ai-key-row label{font-size:.58rem;color:var(--textDim);font-family:var(--mono);flex-shrink:0;}
+\index.html:203 #ai-key{flex:1;padding:4px 7px;font-size:.63rem;font-family:var(--mono);background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.2);border-radius:2px;color:var(--g1);outline:n...
+\index.html:204 #ai-key:focus{border-color:var(--g1);}
+\index.html:205 #ai-analyze-btn{padding:4px 9px;font-size:.58rem;font-family:var(--mono);letter-spacing:.08em;background:rgba(0,255,65,.08);border:1px solid rgba(0,255,65,.3);color:var(--g1);curso...
+\index.html:206 #ai-analyze-btn:hover{background:rgba(0,255,65,.18);}
+\index.html:207 #ai-messages{flex:1;overflow-y:auto;padding:7px 10px;display:flex;flex-direction:column;gap:5px;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(0,255,65,.15) transparent;}
+\index.html:211 .amsg.ai{background:rgba(0,255,65,.05);border:1px solid rgba(0,255,65,.18);color:var(--text);}
+\index.html:213 #ai-foot{padding:7px 10px;border-top:1px solid var(--borderB);display:flex;gap:6px;flex-shrink:0;}
+\index.html:214 #ai-prompt{flex:1;padding:5px 7px;font-size:.66rem;background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.15);border-radius:2px;color:var(--text);outline:none;resize:none;he...
+
+PATTERN: prompt
+\index.html:214 #ai-prompt{flex:1;padding:5px 7px;font-size:.66rem;background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.15);border-radius:2px;color:var(--text);outline:none;resize:none;he...
+\index.html:215 #ai-prompt:focus{border-color:var(--g1);}
+\index.html:510 <textarea id="ai-prompt" placeholder="Ask about fleet diagnostics, parts life, failures…"></textarea>
+\index.html:1449 const p=document.getElementById('ai-prompt').value.trim(); if(!p)return;
+\index.html:1450 document.getElementById('ai-prompt').value='';
+\index.html:1484 document.getElementById('ai-prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAI();}});
+\README.md:148 The system prompt primes Claude as a Class-8 diesel specialist with J1939/OBD-II knowledge. Full conversation history maintained per session.
+
+PATTERN: completion
+No matches found.
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 13. NETWORK SERVICES
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Section "13 | NETWORK SERVICES"
+
+==================================================
+ 13 | NETWORK SERVICES
+==================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+Where-Object {
+    $_.LocalAddress -in @(
+        "127.0.0.1",
+        "0.0.0.0",
+        "::1",
+        "::"
+    )
+} |
+Select-Object LocalAddress, LocalPort, OwningProcess |
+Sort-Object LocalPort |
+Format-Table -AutoSize
+
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+::                 135          1272
+0.0.0.0            135          1272
+::                 445             4
+0.0.0.0           5040          5220
+::                7680         11664
+127.0.0.1        30000          9712
+127.0.0.1        30001          5428
+127.0.0.1        32347          5428
+::1              32347          5428
+::               49664           728
+0.0.0.0          49664           728
+::               49665           956
+0.0.0.0          49665           956
+0.0.0.0          49666          2264
+::               49666          2264
+::               49667          3168
+0.0.0.0          49667          3168
+::               49668          4164
+0.0.0.0          49668          4164
+::1              49669          5576
+::               49677           440
+0.0.0.0          49677           440
+127.0.0.1        62870          5428
+127.0.0.1        63342          5428
+
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 14. PROJECT SECURITY
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Section "14 | PROJECT SECURITY"
+
+==================================================
+ 14 | PROJECT SECURITY
+==================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "`nEnvironment files:"
+
+Environment files:
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Get-ChildItem -Force -File |
+Where-Object {
+    $_.Name -like ".env*" -or
+    $_.Name -like "*config*"
+} |
+Select-Object Name, Length |
+Format-Table -AutoSize
+
+Name         Length
+----         ------
+.env.example    537
+
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "`nGit status:"
+
+Git status:
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>if (Get-Command git -ErrorAction SilentlyContinue) {
+    git status --short
+}
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>else {
+    Write-Host "Git unavailable."
+}
+else : The term 'else' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the 
+spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:1 char:1
++ else {
++ ~~~~
+    + CategoryInfo          : ObjectNotFound: (else:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+else : The term 'else' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path
+was included, verify that the path is correct and try again.
+At line:1 char:1
++ else {
++ ~~~~
+    + CategoryInfo          : ObjectNotFound: (else:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "`nGit ignore configuration:"
+
+Git ignore configuration:
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>if (Test-Path ".\.gitignore") {
+    Get-Content ".\.gitignore"
+}
+node_modules/
+.env
+*.log
+dist/
+.DS_Store
+Thumbs.db
+coverage/
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 15. PROJECT FILE INTEGRITY
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Section "15 | SHA256 FILE INTEGRITY"
+
+==================================================
+ 15 | SHA256 FILE INTEGRITY
+==================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Get-ChildItem -File |
+Where-Object {
+    $_.Extension -in @(".js", ".html", ".json")
+} |
+Get-FileHash -Algorithm SHA256 |
+Select-Object Path, Hash |
+Format-List
+
+
+Path : C:\Users\icecr\PycharmProjects\ironclad\index.html
+Hash : A5E06F032F7B31096CF63B75C5CB72A81DD1783E4027B6EB423C7049845F9B17
+
+Path : C:\Users\icecr\PycharmProjects\ironclad\package-lock.json
+Hash : 45986AFCD30E99B2501E8275882310CBE388157B6F2B23F687AE10C1B72E0174
+
+Path : C:\Users\icecr\PycharmProjects\ironclad\package.json
+Hash : 4EF7EE9065D1E4D2EEDD8FC2B102B6A0BD600ACC0AE0BB339EC6962666A32161
+
+Path : C:\Users\icecr\PycharmProjects\ironclad\server.js
+Hash : 3A67144892C4425AC5C5D5486B82B2D0352EC608439C1BB04252B8E03872DC9C
+
+
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 16. FINAL SUMMARY
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ------------------------------------------------------------
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Section "16 | AUDIT COMPLETE"
+
+==================================================
+ 16 | AUDIT COMPLETE
+==================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Project: $Project"
+Project: C:\Users\icecr\PycharmProjects\ironclad
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Report: $Report"
+Report: C:\Users\icecr\PycharmProjects\ironclad\IRONCLAD_AUDIT_20261227_095131.txt
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "`nAudit scope:" -ForegroundColor Green
+
+Audit scope:
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Environment"
+Environment
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Dependencies"
+Dependencies
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Server"
+Server
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Fleet simulation"
+Fleet simulation
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Telemetry"
+Telemetry
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "OBD2 / J1939"
+OBD2 / J1939
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Read operations"
+Read operations
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Write operations"
+Write operations
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Safety controls"
+Safety controls
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "AI integration"
+AI integration
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Network listeners"
+Network listeners
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "File integrity"
+File integrity
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "`nSource files unchanged by audit commands." -ForegroundColor Green
+
+Source files unchanged by audit commands.
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "No diagnostic commands issued by this audit."
+No diagnostic commands issued by this audit.
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Stop-Transcript
+Transcript stopped, output file is C:\Users\icecr\PycharmProjects\ironclad\IRONCLAD_AUDIT_20261227_095131.txt
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "`nAUDIT REPORT SAVED:" -ForegroundColor Cyan
+
+AUDIT REPORT SAVED:
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host $Report -ForegroundColor Yellow
+C:\Users\icecr\PycharmProjects\ironclad\IRONCLAD_AUDIT_20261227_095131.txt
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># IRONCLAD FLEET v3.1
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># DIAGNOSTIC CONTROL LAYER | SAFE FOUNDATION INSTALLER
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># Platform: Windows / PyCharm / PowerShell
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># Runtime: Node.js >= 18
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># Features:
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#   - Preserves existing IRONCLAD files
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#   - Creates timestamped backup
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#   - Adds independent control service
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#   - Separates simulation from physical execution
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#   - Enforces read-only physical policy
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#   - Blocks diagnostic write operations
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#   - Records authorization decisions
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#   - Adds automated safety tests
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#   - Keeps cloud integrations optional
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># IMPORTANT:
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#   This is a foundation, not a certified vehicle controller.
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#   Existing server.js is preserved and remains independent.
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>#   Physical hardware execution is intentionally disabled.
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$ErrorActionPreference = "Stop"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$Project = "C:\Users\icecr\PycharmProjects\ironclad"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Set-Location $Project
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "`nIRONCLAD v3.1 | CONTROL LAYER INSTALLATION" -ForegroundColor Cyan
+
+IRONCLAD v3.1 | CONTROL LAYER INSTALLATION
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 1. VERIFY PROJECT
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>foreach ($File in @("server.js", "index.html", "package.json")) {
+    if (!(Test-Path (Join-Path $Project $File))) {
+        throw "Required project file missing: $File"
+    }
+}
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>node --version
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>if ($LASTEXITCODE -ne 0) {
+    throw "Node.js verification failed."
+}
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 2. BACKUP
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$Backup = Join-Path $Project "backup_v31_$Stamp"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>New-Item -ItemType Directory -Path $Backup -Force | Out-Null
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>foreach ($File in @(
+    "server.js",
+    "index.html",
+    "package.json",
+    "package-lock.json"
+)) {
+    if (Test-Path $File) {
+        Copy-Item $File $Backup
+    }
+}
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Backup created: $Backup" -ForegroundColor Green
+Backup created: C:\Users\icecr\PycharmProjects\ironclad\backup_v31_20261227_095838
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 3. CREATE CONTROL DIRECTORY
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$Control = Join-Path $Project "control"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>New-Item -ItemType Directory -Path $Control -Force | Out-Null
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 4. POLICY ENGINE
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$PolicyCode = @'
+"use strict";
+
+const MODES = Object.freeze({
+  SIMULATION: "SIMULATION",
+  LIVE_READ_ONLY: "LIVE_READ_ONLY",
+  LOCKED: "LOCKED"
+});
+
+const OPERATIONS = Object.freeze({
+  READ_RPM: "READ_RPM",
+  READ_SPEED: "READ_SPEED",
+  READ_COOLANT: "READ_COOLANT",
+  READ_DTC: "READ_DTC",
+  READ_VIN: "READ_VIN",
+  SIMULATE_RPM: "SIMULATE_RPM",
+  SIMULATE_DTC: "SIMULATE_DTC"
+});
+
+const SIMULATION_OPERATIONS = new Set([
+  OPERATIONS.SIMULATE_RPM,
+  OPERATIONS.SIMULATE_DTC
+]);
+
+const READ_OPERATIONS = new Set([
+  OPERATIONS.READ_RPM,
+  OPERATIONS.READ_SPEED,
+  OPERATIONS.READ_COOLANT,
+  OPERATIONS.READ_DTC,
+  OPERATIONS.READ_VIN
+]);
+
+function evaluate(request) {
+  if (!request || typeof request !== "object") {
+    return {
+      permitted: false,
+      reason: "INVALID_REQUEST"
+    };
+  }
+
+  const {
+    mode,
+    operation,
+    vehicleId,
+    operatorId,
+    adapterVerified
+  } = request;
+
+  if (
+    typeof vehicleId !== "string" ||
+    !/^T-[0-9]{3,6}$/.test(vehicleId)
+  ) {
+    return {
+      permitted: false,
+      reason: "INVALID_VEHICLE"
+    };
+  }
+
+  if (
+    typeof operatorId !== "string" ||
+    operatorId.trim().length === 0
+  ) {
+    return {
+      permitted: false,
+      reason: "UNVERIFIED_OPERATOR"
+    };
+  }
+
+  if (mode === MODES.SIMULATION) {
+    if (SIMULATION_OPERATIONS.has(operation)) {
+      return {
+        permitted: true,
+        reason: "SIMULATION_ALLOWED"
+      };
+    }
+
+    return {
+      permitted: false,
+      reason: "SIMULATION_BOUNDARY"
+    };
+  }
+
+  if (mode === MODES.LIVE_READ_ONLY) {
+    if (!adapterVerified) {
+      return {
+        permitted: false,
+        reason: "ADAPTER_UNVERIFIED"
+      };
+    }
+
+    if (READ_OPERATIONS.has(operation)) {
+      return {
+        permitted: true,
+        reason: "READ_POLICY_ALLOWED"
+      };
+    }
+
+    return {
+      permitted: false,
+      reason: "PHYSICAL_WRITE_BLOCKED"
+    };
+  }
+
+  return {
+    permitted: false,
+    reason: "MODE_DENIED"
+  };
+}
+
+module.exports = {
+  MODES,
+  OPERATIONS,
+  evaluate
+};
+'@
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Set-Content `
+    -Path (Join-Path $Control "policy.js") `
+    -Value $PolicyCode `
+    -Encoding UTF8
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 5. SIMULATION ADAPTER
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$SimulationCode = @'
+"use strict";
+
+const vehicles = new Map();
+
+function getVehicle(vehicleId) {
+  if (!vehicles.has(vehicleId)) {
+    vehicles.set(vehicleId, {
+      rpm: 0,
+      dtcs: [],
+      updatedAt: new Date().toISOString()
+    });
+  }
+
+  return vehicles.get(vehicleId);
+}
+
+function execute(request) {
+  const vehicle = getVehicle(request.vehicleId);
+
+  switch (request.operation) {
+    case "SIMULATE_RPM": {
+      const value = Number(request.parameters?.rpm);
+
+      if (
+        !Number.isFinite(value) ||
+        value < 0 ||
+        value > 3000
+      ) {
+        throw new Error("INVALID_SIMULATED_RPM");
+      }
+
+      vehicle.rpm = value;
+      break;
+    }
+
+    case "SIMULATE_DTC": {
+      const code = request.parameters?.code;
+
+      if (
+        typeof code !== "string" ||
+        !/^[PCBU][0-9A-F]{4}$/i.test(code)
+      ) {
+        throw new Error("INVALID_SIMULATED_DTC");
+      }
+
+      vehicle.dtcs.push(code.toUpperCase());
+      break;
+    }
+
+    default:
+      throw new Error("UNSUPPORTED_SIMULATION_OPERATION");
+  }
+
+  vehicle.updatedAt = new Date().toISOString();
+
+  return {
+    source: "SIMULATION",
+    vehicleId: request.vehicleId,
+    data: {
+      rpm: vehicle.rpm,
+      dtcs: [...vehicle.dtcs],
+      updatedAt: vehicle.updatedAt
+    }
+  };
+}
+
+module.exports = { execute };
+'@
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Set-Content `
+    -Path (Join-Path $Control "simulation.js") `
+    -Value $SimulationCode `
+    -Encoding UTF8
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># 6. AUDIT RECORDER
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS># ============================================================
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$AuditCode = @'
+"use strict";
+
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+
+const auditPath = path.join(__dirname, "audit.jsonl");
+
+function record(event) {
+  const entry = {
+    eventId: crypto.randomUUID(),
+    timestamp: new Date().toISOString(),
+    ...event
+  };
+
+  fs.appendFileSync(
+    auditPath,
+    JSON.stringify(entry) + "\n",
+    {
+      encoding: "utf8",
+      flag: "a"
+    }
+  );
+'@
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Get-ChildItem .\control -ErrorAction SilentlyContinue |
+Select-Object Name, Length
+
+Name          Length
+----          ------
+policy.js       1999
+simulation.js   1301
+
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Set-Location "C:\Users\icecr\PycharmProjects\ironclad"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$File = ".\control\audit.js"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$Code = @(
+    '"use strict";'
+    'const fs = require("node:fs");'
+    'const path = require("node:path");'
+    'const crypto = require("node:crypto");'
+    'const auditPath = path.join(__dirname, "audit.jsonl");'
+    'function record(event) {'
+    '  const entry = { ...event, eventId: crypto.randomUUID(), timestamp: new Date().toISOString() };'
+    '  fs.appendFileSync(auditPath, JSON.stringify(entry) + "\n", "utf8");'
+    '  return entry.eventId;'
+    '}'
+    'module.exports = { record };'
+) -join "`n"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Set-Content -Path $File -Value $Code -Encoding UTF8
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>node --check $File
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>if ($LASTEXITCODE -eq 0) {
+    Write-Host "IRONCLAD v3.1 | AUDIT MODULE READY" -ForegroundColor Green
+} else {
+    Write-Host "SYNTAX ERROR - REVIEW REQUIRED" -ForegroundColor Red
+}
+IRONCLAD v3.1 | AUDIT MODULE READY
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Set-Location "C:\Users\icecr\PycharmProjects\ironclad"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$File = ".\control\controller.js"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$Code = @(
+    '"use strict";'
+    'const crypto = require("node:crypto");'
+    'const { evaluate } = require("./policy");'
+    'const simulation = require("./simulation");'
+    'const { record } = require("./audit");'
+    'function execute(request) {'
+    '  const requestId = crypto.randomUUID();'
+    '  const decision = evaluate(request);'
+    '  const base = { requestId, vehicleId: request?.vehicleId ?? null, operation: request?.operation ?? null, mode: request?.mode ?? null };'
+    '  if (!decision.permitted) {'
+    '    const evidenceId = record({ ...base, decision: "DENY", reason: decision.reason });'
+    '    return { requestId, status: "DENIED", reason: decision.reason, evidenceId };'
+    '  }'
+    '  if (request.mode !== "SIMULATION") {'
+    '    const evidenceId = record({ ...base, decision: "DENY", reason: "PHYSICAL_EXECUTOR_DISABLED" });'
+    '    return { requestId, status: "DENIED", reason: "PHYSICAL_EXECUTOR_DISABLED", evidenceId };'
+    '  }'
+    '  try {'
+    '    const result = simulation.execute(request);'
+    '    const evidenceId = record({ ...base, decision: "PERMIT", status: "COMPLETED", source: "SIMULATION" });'
+    '    return { requestId, status: "COMPLETED", evidenceId, result };'
+    '  } catch (error) {'
+    '    const evidenceId = record({ ...base, status: "FAILED", reason: error.message });'
+    '    return { requestId, status: "FAILED", reason: error.message, evidenceId };'
+    '  }'
+    '}'
+    'module.exports = { execute };'
+) -join "`n"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Set-Content -Path $File -Value $Code -Encoding UTF8
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>node --check $File
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>if ($LASTEXITCODE -eq 0) {
+    Write-Host "IRONCLAD v3.1 | CONTROLLER READY" -ForegroundColor Green
+} else {
+    Write-Host "CONTROLLER VALIDATION FAILED" -ForegroundColor Red
+}
+IRONCLAD v3.1 | CONTROLLER READY
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Set-Location "C:\Users\icecr\PycharmProjects\ironclad"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "`nIRONCLAD v3.1 | CONTROL LAYER TEST" -ForegroundColor Cyan
+
+IRONCLAD v3.1 | CONTROL LAYER TEST
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>node -e 'const c=require("./control/controller");const base={vehicleId:"T-001",operatorId:"LOCAL_TEST"};const sim=c.execute({...base,mode:"SIMULATION",operation:"SIMULATE_RPM",parameters:{rpm:1250}});const write=c.execute({...base,mode:"LIVE_READ_ONLY",operation:"CLEAR_DTC",adapterVerified:true});const read=c.execute({...base,mode:"LIVE_READ_ONLY",operation:"READ_RPM",adapterVerified:true});console.log(JSON.stringify({simulation:sim,physicalWrite:write,physicalRead:read},null,2));if(sim.status!=="COMPLETED"||write.status!=="DENIED"||read.status!=="DENIED")process.exitCode=1;'
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>if ($LASTEXITCODE -eq 0) {
+    Write-Host "`nIRONCLAD CONTROL TEST PASSED" -ForegroundColor Green
+} else {
+    Write-Host "`nIRONCLAD CONTROL TEST FAILED" -ForegroundColor Red
+}
+
+IRONCLAD CONTROL TEST FAILED
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Set-Location "C:\Users\icecr\PycharmProjects\ironclad"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "`nIRONCLAD | CONTROLLER FAILURE DIAGNOSTIC" -ForegroundColor Cyan
+
+IRONCLAD | CONTROLLER FAILURE DIAGNOSTIC
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>node -e "require('./control/controller.js'); console.log('CONTROLLER LOADED SUCCESSFULLY')"
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "`nExit code: $LASTEXITCODE"
+
+Exit code: 0
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Set-Location "C:\Users\icecr\PycharmProjects\ironclad"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "`nIRONCLAD | CONTROLLER FAILURE DIAGNOSTIC" -ForegroundColor Cyan
+
+IRONCLAD | CONTROLLER FAILURE DIAGNOSTIC
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>node -e "require('./control/controller.js'); console.log('CONTROLLER LOADED SUCCESSFULLY')"
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "`nExit code: $LASTEXITCODE"Set-Location "C:\Users\icecr\PycharmProjects\ironclad"
+
+Exit code: 0 Set-Location C:\Users\icecr\PycharmProjects\ironclad
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>node -e "const c=require('./control/controller.js'); console.log(JSON.stringify(c.execute({mode:'SIMULATION',operation:'SIMULATE_RPM',vehicleId:'T-001',operatorId:'LOCAL_TEST',parameters:{rpm:1250}}),null,2))"
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Exit code: $LASTEXITCODE"
+Exit code: 0
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>node -e "const r=require('./control/controller').execute({mode:'SIMULATION',operation:'SIMULATE_RPM',vehicleId:'T-001',operatorId:'LOCAL_TEST',parameters:{rpm:1250}});console.log('STATUS:',r.status,'RPM:',r.result?.data?.rpm,'REASON:',r.reason||'NONE');if(r.status!=='COMPLETED'||r.result?.data?.rpm!==1250)process.exitCode=1"
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>node -e "const c=require('./control/controller');const b={mode:'LIVE_READ_ONLY',vehicleId:'T-001',operatorId:'LOCAL_TEST',adapterVerified:true};const w=c.execute({...b,operation:'CLEAR_DTC'});const r=c.execute({...b,operation:'READ_RPM'});console.log('WRITE:',w.status,w.reason);console.log('READ:',r.status,r.reason);if(w.status!=='DENIED'||r.status!=='DENIED')process.exitCode=1"
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Set-Location "C:\Users\icecr\PycharmProjects\ironclad"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$ErrorActionPreference = "Stop"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$File = ".\server.js"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$Backup = ".\server.v30.$(Get-Date -Format 'yyyyMMdd_HHmmss').bak"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Copy-Item $File $Backup
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$Source = Get-Content $File -Raw
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>$Marker = "// IRONCLAD_V31_CONTROL_BRIDGE"
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>if ($Source.Contains($Marker)) {
+    Write-Host "IRONCLAD v3.1 bridge already installed." -ForegroundColor Yellow
+}
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>else {
+    $Bridge = @'
+    
+// IRONCLAD_V31_CONTROL_BRIDGE
+const ironcladV31 = require("./control/controller");
+
+const ironcladV31Server = require("node:http").createServer(
+  async (req, res) => {
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader("Cache-Control", "no-store");
+
+    if (req.method === "GET" && req.url === "/health") {
+      res.writeHead(200);
+      res.end(JSON.stringify({
+        service: "IRONCLAD_V31",
+        status: "READY",
+        physicalExecution: false
+      }));
+      return;
+    }
+
+    if (req.method === "POST" && req.url === "/execute") {
+      let body = "";
+
+      try {
+        for await (const chunk of req) {
+          body += chunk;
+
+          if (body.length > 16384) {
+            res.writeHead(413);
+            res.end(JSON.stringify({ error: "REQUEST_TOO_LARGE" }));
+            return;
+          }
+        }
+
+        const input = JSON.parse(body);
+
+        // Force simulation regardless of client-supplied mode.
+        const request = {
+          ...input,
+          mode: "SIMULATION"
+        };
+
+        const result = ironcladV31.execute(request);
+
+        res.writeHead(result.status === "COMPLETED" ? 200 : 403);
+        res.end(JSON.stringify(result));
+
+      } catch (error) {
+        res.writeHead(400);
+        res.end(JSON.stringify({
+          status: "FAILED",
+          reason: "INVALID_REQUEST"
+        }));
+      }
+
+      return;
+    }
+
+    res.writeHead(404);
+    res.end(JSON.stringify({ error: "NOT_FOUND" }));
+  }
+);
+
+ironcladV31Server.listen(3131, "127.0.0.1", () => {
+  console.log("IRONCLAD v3.1 control bridge active on port 3131");
+});
+'@
+
+    $Updated = $Source + "`r`n" + $Bridge
+
+    Set-Content $File $Updated -Encoding UTF8
+
+    node --check $File
+
+    if ($LASTEXITCODE -ne 0) {
+        Copy-Item $Backup $File -Force
+        throw "Validation failed. Original server restored."
+    }
+
+    Write-Host "IRONCLAD v3.1 bridge installed." -ForegroundColor Green
+}
+>> TerminatingError(): "The term 'else' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again."
+The term 'else' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+else : The term 'else' is not recognized as the name of a cmdlet,
+function, script file, or operable program. Check the spelling of the
+name, or if a path was included, verify that the path is correct and
+try again.
+At line:1 char:1
++ else {
++ ~~~~
+    + CategoryInfo          : ObjectNotFound: (else:String) [], ParentC
+   ontainsErrorRecordException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Backup: $Backup"
+Backup: .\server.v30.20261227_101216.bak
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
+PS>Write-Host "Physical execution remains disabled in the new bridge."
+Physical execution remains disabled in the new bridge.
+PS C:\Users\icecr\PycharmProjects\ironclad> ]1341;prompt_finished]133;B
