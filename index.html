@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IRONCLAD Fleet — Diesel Diagnostic Scanner</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;600;800&display=swap');
+:root{
+  --bg:#000;--g1:#00ff41;--g2:#39ffa0;--g3:#00e5ff;--g4:#bf00ff;--g5:#ff6b00;
+  --warn:#ffcc00;--danger:#ff1a1a;--ok:#00ff41;
+  --border:rgba(0,255,65,.22);--borderB:rgba(0,255,65,.08);
+  --text:#e8ffe8;--textDim:rgba(200,255,200,.45);
+  --mono:'Share Tech Mono','Courier New',monospace;
+  --sans:'Exo 2','Segoe UI',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;background:#000;color:var(--text);font-family:var(--sans);overflow:hidden;}
+body{display:flex;flex-direction:column;}
+
+#hdr{display:flex;align-items:center;justify-content:space-between;padding:7px 20px;height:46px;flex-shrink:0;z-index:20;background:rgba(0,0,0,.98);border-bottom:1px solid var(--border);box-shadow:0 1px 30px rgba(0,255,65,.08);}
+#hdr h1{font-size:1.1rem;letter-spacing:.25em;font-weight:800;font-family:var(--sans);background:linear-gradient(90deg,var(--g1) 0%,var(--g3) 40%,var(--g4) 70%,var(--g2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-transform:uppercase;filter:drop-shadow(0 0 10px rgba(0,255,65,.6));}
+.hpill{display:flex;align-items:center;gap:7px;font-size:.65rem;font-family:var(--mono);color:var(--textDim);}
+.hpill b{color:var(--g1);}
+.hdot{width:7px;height:7px;border-radius:50%;background:#111;flex-shrink:0;transition:all .3s;}
+.hdot.on{background:var(--g1);box-shadow:0 0 10px var(--g1),0 0 20px rgba(0,255,65,.4);}
+.hdot.warn{background:var(--warn);box-shadow:0 0 10px var(--warn);animation:blink .8s infinite;}
+.hdot.err{background:var(--danger);box-shadow:0 0 10px var(--danger);animation:blink .5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes failpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.04)}}
+
+#tabs{display:flex;flex-shrink:0;background:#000;border-bottom:1px solid var(--border);padding:0 12px;z-index:15;overflow-x:auto;scrollbar-width:none;}
+#tabs::-webkit-scrollbar{display:none;}
+.tab{padding:6px 14px;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;font-family:var(--mono);cursor:pointer;border:none;background:transparent;color:var(--textDim);border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-1px;white-space:nowrap;flex-shrink:0;}
+.tab:hover{color:var(--g2);}
+.tab.active{color:var(--g1);border-bottom-color:var(--g1);text-shadow:0 0 8px var(--g1);}
+
+#main{display:flex;flex:1;min-height:0;}
+
+/* LEFT 3D */
+#eng-side{width:50%;flex-shrink:0;display:flex;flex-direction:column;border-right:1px solid var(--border);background:#000;position:relative;}
+#eng-wrap{flex:1;position:relative;overflow:hidden;min-height:0;}
+#eng-canvas{display:block;width:100%;height:100%;}
+#eng-hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.72) 0%,transparent 18%,transparent 76%,rgba(0,0,0,.88) 100%),linear-gradient(90deg,rgba(0,0,0,.45) 0%,transparent 14%,transparent 86%,rgba(0,0,0,.45) 100%);}
+#eng-wrap::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.07) 2px,rgba(0,0,0,.07) 4px);}
+#eng-truck-label{position:absolute;top:12px;left:16px;font-family:var(--mono);font-size:.65rem;letter-spacing:.12em;color:var(--g1);text-shadow:0 0 12px var(--g1);display:flex;flex-direction:column;gap:3px;z-index:3;}
+#eng-truck-label span{color:var(--textDim);}
+#eng-rpm-big{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:3;}
+#eng-rpm-big .rval{font-size:2.8rem;font-weight:800;font-family:var(--sans);line-height:1;background:linear-gradient(135deg,var(--g1),var(--g3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 18px rgba(0,255,65,.7));}
+#eng-rpm-big .rlbl{font-size:.6rem;letter-spacing:.2em;color:var(--textDim);font-family:var(--mono);}
+#cyl-indicators{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:3;}
+.cyl-ind{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,255,65,.2);background:#000;font-size:.55rem;font-family:var(--mono);display:flex;align-items:center;justify-content:center;color:rgba(0,255,65,.3);transition:background .05s,box-shadow .05s;}
+.cyl-ind.fire{background:radial-gradient(circle,#ff6000,#ff2200);border-color:#ff6000;color:#fff;box-shadow:0 0 14px #ff4400,0 0 6px #ff6600;}
+.cyl-ind.worn{border-color:rgba(255,204,0,.6);color:var(--warn);}
+.cyl-ind.fail{border-color:var(--danger);background:rgba(255,26,26,.2);color:var(--danger);animation:blink .4s infinite;}
+#eng-badges{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:5px;align-items:flex-end;z-index:3;}
+.ebadge{font-size:.58rem;font-family:var(--mono);letter-spacing:.1em;padding:3px 9px;border-radius:2px;border:1px solid rgba(0,255,65,.2);background:rgba(0,0,0,.85);color:var(--g2);}
+.ebadge.boost{border-color:rgba(0,229,255,.3);color:var(--g3);}
+.ebadge.hot{border-color:rgba(255,107,0,.4);color:var(--g5);}
+.ebadge.fail{border-color:rgba(255,26,26,.5);color:var(--danger);animation:blink .5s infinite;}
+
+/* snapshot overlay */
+#snap-overlay{position:absolute;inset:0;z-index:10;pointer-events:none;display:none;border:2px solid var(--danger);box-shadow:inset 0 0 40px rgba(255,26,26,.15);}
+#snap-overlay.active{display:block;}
+#snap-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:var(--mono);font-size:.7rem;color:var(--danger);letter-spacing:.15em;text-transform:uppercase;text-align:center;background:rgba(0,0,0,.85);padding:8px 16px;border:1px solid var(--danger);pointer-events:none;}
+
+#eng-livebar{height:50px;flex-shrink:0;display:flex;border-top:1px solid var(--border);background:rgba(0,0,0,.98);overflow-x:auto;scrollbar-width:none;}
+#eng-livebar::-webkit-scrollbar{display:none;}
+.lbm{flex-shrink:0;padding:0 12px;border-right:1px solid var(--borderB);display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.lbm-l{font-size:.52rem;letter-spacing:.08em;color:var(--textDim);font-family:var(--mono);text-transform:uppercase;}
+.lbm-v{font-size:.9rem;font-weight:600;font-family:var(--mono);color:var(--g1);line-height:1.1;}
+.lbm-v.w{color:var(--warn);}
+.lbm-v.d{color:var(--danger);animation:blink .5s infinite;}
+
+/* RIGHT */
+#right-side{width:50%;display:flex;flex-direction:column;background:#000;min-height:0;}
+.tpanel{display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden;}
+.tpanel.active{display:flex;}
+.panel-scroll{flex:1;overflow-y:auto;min-height:0;}
+
+/* FLEET */
+.fleet-toolbar{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--borderB);flex-shrink:0;flex-wrap:wrap;}
+.ftbtn{padding:4px 10px;font-size:.6rem;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:2px;background:rgba(0,255,65,.06);border:1px solid rgba(0,255,65,.25);color:var(--g2);transition:all .15s;white-space:nowrap;}
+.ftbtn:hover{background:rgba(0,255,65,.15);}
+.ftbtn.act{background:rgba(0,255,65,.18);border-color:var(--g1);color:var(--g1);}
+.ftbtn.dbtn{border-color:rgba(255,26,26,.35);color:#ff6666;background:rgba(255,26,26,.06);}
+.truck-grid{padding:8px 10px;display:flex;flex-direction:column;gap:5px;}
+.truck-card{border:1px solid var(--borderB);border-radius:3px;background:rgba(0,255,65,.02);cursor:pointer;transition:all .2s;overflow:hidden;}
+.truck-card:hover{border-color:rgba(0,255,65,.3);background:rgba(0,255,65,.04);}
+.truck-card.selected{border-color:var(--g1);background:rgba(0,255,65,.07);box-shadow:0 0 14px rgba(0,255,65,.12);}
+.tc-header{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--borderB);}
+.tc-id{font-family:var(--mono);font-size:.7rem;color:var(--g1);font-weight:600;letter-spacing:.08em;}
+.tc-name{font-size:.67rem;color:var(--text);flex:1;padding:0 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.tc-status{font-size:.56rem;font-family:var(--mono);padding:2px 7px;border-radius:10px;background:rgba(0,255,65,.1);border:1px solid rgba(0,255,65,.25);color:var(--g1);flex-shrink:0;}
+.tc-status.offline{background:rgba(80,80,80,.1);border-color:#333;color:#555;}
+.tc-status.fault{background:rgba(255,26,26,.1);border-color:rgba(255,26,26,.3);color:var(--danger);}
+.tc-status.warn{background:rgba(255,204,0,.08);border-color:rgba(255,204,0,.25);color:var(--warn);}
+.tc-body{padding:6px 10px;display:flex;flex-wrap:wrap;}
+.tc-pid{flex:0 0 25%;padding:3px 5px;display:flex;flex-direction:column;}
+.tc-pid-l{font-size:.52rem;color:var(--textDim);font-family:var(--mono);}
+.tc-pid-v{font-size:.7rem;font-family:var(--mono);color:var(--g2);font-weight:600;}
+.tc-pid-v.w{color:var(--warn);}
+.tc-pid-v.d{color:var(--danger);}
+.tc-dtcs{padding:3px 10px 6px;font-size:.58rem;font-family:var(--mono);color:var(--danger);}
+
+/* PARTS HEALTH */
+.parts-grid{padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.part-card{border:1px solid var(--borderB);border-radius:3px;padding:8px 10px;background:rgba(0,0,0,.6);transition:all .3s;}
+.part-card.warn{border-color:rgba(255,204,0,.4);background:rgba(255,204,0,.04);}
+.part-card.critical{border-color:rgba(255,26,26,.5);background:rgba(255,26,26,.06);animation:failpulse 1s infinite;}
+.part-card.failed{border-color:var(--danger);background:rgba(255,26,26,.12);}
+.part-name{font-size:.68rem;font-family:var(--mono);color:var(--g1);letter-spacing:.08em;margin-bottom:5px;}
+.part-health-bar{height:4px;background:rgba(0,255,65,.1);border-radius:2px;margin-bottom:4px;}
+.part-health-fill{height:4px;border-radius:2px;transition:width .5s,background .5s;}
+.part-stats{display:flex;justify-content:space-between;font-size:.56rem;font-family:var(--mono);color:var(--textDim);}
+.part-ttf{font-size:.62rem;font-family:var(--mono);margin-top:3px;}
+.part-ttf.ok{color:var(--g2);}
+.part-ttf.warn{color:var(--warn);}
+.part-ttf.critical{color:var(--danger);}
+
+/* SNAPSHOTS */
+.snap-list{padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
+.snap-card{border:1px solid rgba(255,26,26,.25);border-radius:3px;padding:8px 10px;background:rgba(255,26,26,.04);cursor:pointer;transition:all .2s;}
+.snap-card:hover{background:rgba(255,26,26,.08);border-color:rgba(255,26,26,.5);}
+.snap-card.selected-snap{border-color:var(--danger);background:rgba(255,26,26,.1);}
+.snap-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.snap-ts{font-size:.62rem;font-family:var(--mono);color:var(--danger);}
+.snap-truck{font-size:.6rem;font-family:var(--mono);color:var(--textDim);}
+.snap-fault{font-size:.65rem;font-family:var(--mono);color:#ff9999;margin-bottom:4px;}
+.snap-pids{font-size:.58rem;font-family:var(--mono);color:var(--textDim);line-height:1.6;}
+.snap-restore{font-size:.58rem;padding:2px 8px;border:1px solid rgba(255,26,26,.3);background:rgba(255,26,26,.08);color:#ff9999;cursor:pointer;border-radius:2px;font-family:var(--mono);}
+.snap-restore:hover{background:rgba(255,26,26,.2);}
+.no-snaps{font-size:.68rem;color:var(--textDim);font-family:var(--mono);padding:20px;text-align:center;}
+
+/* STRESS TEST */
+.stress-section{padding:10px 12px;border-bottom:1px solid var(--borderB);}
+.sec-label{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--g1);opacity:.6;margin-bottom:8px;font-family:var(--mono);}
+.stress-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.stress-label{font-size:.63rem;color:var(--textDim);font-family:var(--mono);width:130px;flex-shrink:0;}
+.stress-input{flex:1;min-width:60px;padding:4px 7px;font-size:.65rem;font-family:var(--mono);background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.2);border-radius:2px;color:var(--g1);outline:none;}
+.stress-input[type=range]{padding:0;height:18px;accent-color:var(--g1);}
+.stress-val{font-size:.65rem;font-family:var(--mono);color:var(--g2);width:48px;text-align:right;flex-shrink:0;}
+.stress-btn{padding:4px 12px;font-size:.6rem;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:2px;background:rgba(255,107,0,.08);border:1px solid rgba(255,107,0,.35);color:var(--g5);transition:all .15s;flex-shrink:0;white-space:nowrap;}
+.stress-btn:hover{background:rgba(255,107,0,.2);}
+.stress-btn.act{background:rgba(255,107,0,.25);box-shadow:0 0 10px rgba(255,107,0,.3);}
+.stress-btn.green{background:rgba(0,255,65,.08);border-color:rgba(0,255,65,.3);color:var(--g1);}
+.stress-btn.green:hover{background:rgba(0,255,65,.18);}
+.ttf-display{margin:8px 12px;padding:8px 10px;background:rgba(0,0,0,.7);border:1px solid var(--borderB);border-radius:3px;font-size:.62rem;font-family:var(--mono);color:var(--g2);line-height:1.8;}
+
+/* DIAG */
+.pid-section{padding:8px 12px;border-bottom:1px solid var(--borderB);}
+.pid-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.pid-name{font-size:.65rem;color:var(--textDim);font-family:var(--mono);width:96px;flex-shrink:0;}
+.pid-val{font-size:.76rem;font-weight:600;font-family:var(--mono);color:var(--g1);width:70px;text-align:right;flex-shrink:0;}
+.pid-val.w{color:var(--warn);}
+.pid-val.d{color:var(--danger);animation:blink .5s infinite;}
+.pid-bar-wrap{flex:1;height:3px;background:rgba(0,255,65,.07);border-radius:2px;}
+.pid-bar{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--g1),var(--g3));transition:width .35s;}
+.pid-bar.w{background:linear-gradient(90deg,var(--warn),#ff8c00);}
+.pid-bar.d{background:linear-gradient(90deg,var(--danger),#ff6000);}
+.dtc-list{padding:8px 12px;display:flex;flex-direction:column;gap:5px;}
+.dtc-row{display:flex;align-items:center;justify-content:space-between;padding:5px 9px;border-radius:2px;background:rgba(255,26,26,.07);border:1px solid rgba(255,26,26,.2);}
+.dtc-code{font-family:var(--mono);font-size:.68rem;color:var(--danger);font-weight:700;letter-spacing:.08em;}
+.dtc-desc{font-size:.63rem;color:#ff9999;flex:1;padding:0 9px;}
+.dtc-clr{font-size:.56rem;font-family:var(--mono);padding:2px 6px;cursor:pointer;border:1px solid rgba(255,26,26,.3);background:rgba(255,26,26,.1);color:#ff8888;border-radius:2px;transition:all .15s;}
+.dtc-clr:hover{background:rgba(255,26,26,.25);}
+.no-fault{font-size:.66rem;color:rgba(0,255,65,.35);font-family:var(--mono);padding:10px 12px;}
+
+/* WRITE */
+.write-section{padding:8px 12px;border-bottom:1px solid var(--borderB);}
+.write-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap;}
+.write-label{font-size:.63rem;color:var(--textDim);font-family:var(--mono);width:116px;flex-shrink:0;}
+.write-input{flex:1;min-width:80px;padding:4px 7px;font-size:.66rem;font-family:var(--mono);background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.2);border-radius:2px;color:var(--g1);outline:none;}
+.write-input:focus{border-color:var(--g1);}
+select.write-input option{background:#050505;}
+.write-btn{padding:4px 12px;font-size:.6rem;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border-radius:2px;background:rgba(0,255,65,.08);border:1px solid rgba(0,255,65,.3);color:var(--g1);transition:all .15s;flex-shrink:0;}
+.write-btn:hover{background:rgba(0,255,65,.18);}
+.write-btn.wdanger{border-color:rgba(255,107,0,.4);color:var(--g5);background:rgba(255,107,0,.06);}
+.write-btn.wdanger:hover{background:rgba(255,107,0,.18);}
+.write-log{margin:0 12px 8px;padding:7px;font-size:.6rem;font-family:var(--mono);background:rgba(0,0,0,.8);border:1px solid var(--borderB);border-radius:2px;color:var(--g2);line-height:1.7;max-height:120px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;}
+
+/* ADAPTER */
+.adapter-grid{padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.adapter-card{border:1px solid var(--borderB);border-radius:3px;padding:10px;cursor:pointer;background:rgba(0,0,0,.8);transition:all .2s;}
+.adapter-card:hover{border-color:rgba(0,255,65,.3);background:rgba(0,255,65,.04);}
+.adapter-card.active-adapter{border-color:var(--g1);background:rgba(0,255,65,.07);box-shadow:0 0 14px rgba(0,255,65,.12);}
+.ac-icon{font-size:1.3rem;margin-bottom:5px;}
+.ac-name{font-size:.68rem;font-family:var(--mono);color:var(--g1);letter-spacing:.06em;margin-bottom:2px;}
+.ac-desc{font-size:.56rem;color:var(--textDim);line-height:1.4;}
+.ac-status{font-size:.56rem;font-family:var(--mono);margin-top:5px;}
+.ac-status.ok{color:var(--ok);}
+.ac-status.na{color:#444;}
+.adapter-config{padding:0 12px 12px;display:flex;flex-direction:column;gap:5px;}
+
+/* AI */
+#panel-ai{display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden;}
+#panel-ai.active{display:flex;}
+#ai-inner{display:flex;flex-direction:column;flex:1;min-height:0;}
+#ai-key-row{padding:7px 12px;border-bottom:1px solid var(--borderB);display:flex;gap:7px;align-items:center;flex-shrink:0;}
+#ai-key-row label{font-size:.58rem;color:var(--textDim);font-family:var(--mono);flex-shrink:0;}
+#ai-key{flex:1;padding:4px 7px;font-size:.63rem;font-family:var(--mono);background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.2);border-radius:2px;color:var(--g1);outline:none;}
+#ai-key:focus{border-color:var(--g1);}
+#ai-analyze-btn{padding:4px 9px;font-size:.58rem;font-family:var(--mono);letter-spacing:.08em;background:rgba(0,255,65,.08);border:1px solid rgba(0,255,65,.3);color:var(--g1);cursor:pointer;border-radius:2px;text-transform:uppercase;white-space:nowrap;transition:all .15s;}
+#ai-analyze-btn:hover{background:rgba(0,255,65,.18);}
+#ai-messages{flex:1;overflow-y:auto;padding:7px 10px;display:flex;flex-direction:column;gap:5px;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(0,255,65,.15) transparent;}
+.amsg{padding:6px 9px;border-radius:3px;font-size:.66rem;line-height:1.55;word-break:break-word;}
+.amsg.sys{background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.12);color:var(--textDim);font-family:var(--mono);}
+.amsg.user{background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.15);color:#a0f0ff;align-self:flex-end;max-width:88%;}
+.amsg.ai{background:rgba(0,255,65,.05);border:1px solid rgba(0,255,65,.18);color:var(--text);}
+.amsg.err{background:rgba(255,26,26,.05);border:1px solid rgba(255,26,26,.2);color:#ff9999;font-family:var(--mono);font-size:.6rem;}
+#ai-foot{padding:7px 10px;border-top:1px solid var(--borderB);display:flex;gap:6px;flex-shrink:0;}
+#ai-prompt{flex:1;padding:5px 7px;font-size:.66rem;background:rgba(0,255,65,.04);border:1px solid rgba(0,255,65,.15);border-radius:2px;color:var(--text);outline:none;resize:none;height:50px;font-family:var(--sans);}
+#ai-prompt:focus{border-color:var(--g1);}
+#ai-send{padding:5px 11px;font-size:.63rem;font-family:var(--mono);letter-spacing:.06em;background:rgba(0,255,65,.1);border:1px solid var(--g1);color:var(--g1);cursor:pointer;border-radius:2px;align-self:flex-end;transition:all .15s;text-transform:uppercase;}
+#ai-send:hover{background:rgba(0,255,65,.22);}
+
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(0,255,65,.18);border-radius:2px;}
+@media(prefers-reduced-motion:reduce){.hdot.warn,.hdot.err,.lbm-v.d,.pid-val.d,.part-card.critical{animation:none!important;}}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <h1>⬡ IRONCLAD FLEET</h1>
+  <div style="display:flex;gap:16px;align-items:center;">
+    <div class="hpill"><div class="hdot" id="hd-conn"></div><span id="hd-conn-lbl">OFFLINE</span></div>
+    <div class="hpill"><div class="hdot" id="hd-fleet"></div><span id="hd-fleet-lbl">FLEET: 0 ONLINE</span></div>
+    <div class="hpill">ADAPTER: <b id="hd-adapter">—</b></div>
+    <div class="hpill">AI: <b id="hd-ai" style="color:rgba(0,255,65,.3)">—</b></div>
+  </div>
+</div>
+
+<div id="tabs">
+  <button class="tab active" onclick="switchTab('fleet')">Fleet</button>
+  <button class="tab" onclick="switchTab('diag')">Diagnostics</button>
+  <button class="tab" onclick="switchTab('parts')">Parts Health</button>
+  <button class="tab" onclick="switchTab('stress')">Stress Test</button>
+  <button class="tab" onclick="switchTab('snaps')">Snapshots</button>
+  <button class="tab" onclick="switchTab('write')">Read/Write</button>
+  <button class="tab" onclick="switchTab('adapter')">Adapter</button>
+  <button class="tab" onclick="switchTab('ai')">AI</button>
+</div>
+
+<div id="main">
+
+  <!-- LEFT: 3D ENGINE -->
+  <div id="eng-side">
+    <div id="eng-wrap">
+      <canvas id="eng-canvas"></canvas>
+      <div id="eng-hud"></div>
+      <div id="snap-overlay" id="snap-overlay">
+        <div id="snap-label">FAILURE SNAPSHOT<br><span id="snap-overlay-ts"></span></div>
+      </div>
+      <div id="eng-truck-label">
+        <strong id="etl-id">— SELECT TRUCK —</strong>
+        <span id="etl-name"></span>
+        <span id="etl-mode" style="color:var(--g3)"></span>
+      </div>
+      <div id="eng-badges">
+        <div class="ebadge" id="eb-type">INLINE-6</div>
+        <div class="ebadge boost" id="eb-boost">BOOST —</div>
+        <div class="ebadge hot" id="eb-fire">CYL —</div>
+        <div class="ebadge" id="eb-health" style="display:none"></div>
+      </div>
+      <div id="eng-rpm-big">
+        <div class="rval" id="eng-rpm-val">0</div>
+        <div class="rlbl">RPM</div>
+      </div>
+      <div id="cyl-indicators">
+        <div class="cyl-ind" id="ci-0">1</div>
+        <div class="cyl-ind" id="ci-1">2</div>
+        <div class="cyl-ind" id="ci-2">3</div>
+        <div class="cyl-ind" id="ci-3">4</div>
+        <div class="cyl-ind" id="ci-4">5</div>
+        <div class="cyl-ind" id="ci-5">6</div>
+      </div>
+    </div>
+    <div id="eng-livebar"></div>
+  </div>
+
+  <!-- RIGHT: PANELS -->
+  <div id="right-side">
+
+    <!-- FLEET -->
+    <div class="tpanel active" id="panel-fleet">
+      <div class="fleet-toolbar">
+        <button class="ftbtn act" id="btn-sim-all" onclick="toggleSimAll()">▶ Simulate All</button>
+        <button class="ftbtn" onclick="connectAdapter()">⬡ Connect</button>
+        <button class="ftbtn" onclick="addTruck()">+ Add</button>
+        <button class="ftbtn dbtn" onclick="clearAllDTCs()">Clear DTCs</button>
+        <button class="ftbtn" onclick="exportFleet()">⬇ Export</button>
+      </div>
+      <div class="panel-scroll"><div class="truck-grid" id="truck-grid"></div></div>
+    </div>
+
+    <!-- DIAGNOSTICS -->
+    <div class="tpanel" id="panel-diag">
+      <div class="panel-scroll">
+        <div class="pid-section"><div class="sec-label">Engine Core</div><div id="pid-core"></div></div>
+        <div class="pid-section"><div class="sec-label">Thermal</div><div id="pid-thermal"></div></div>
+        <div class="pid-section"><div class="sec-label">Fuel / Injection</div><div id="pid-fuel"></div></div>
+        <div class="pid-section"><div class="sec-label">Aftertreatment</div><div id="pid-after"></div></div>
+        <div class="pid-section"><div class="sec-label">Active Fault Codes</div><div class="dtc-list" id="dtc-list"></div></div>
+      </div>
+    </div>
+
+    <!-- PARTS HEALTH -->
+    <div class="tpanel" id="panel-parts">
+      <div class="panel-scroll">
+        <div style="padding:8px 12px;border-bottom:1px solid var(--borderB);font-size:.6rem;font-family:var(--mono);color:var(--textDim);">
+          Select truck → live part wear, health %, projected TTF
+        </div>
+        <div class="parts-grid" id="parts-grid"></div>
+      </div>
+    </div>
+
+    <!-- STRESS TEST -->
+    <div class="tpanel" id="panel-stress">
+      <div class="panel-scroll">
+        <div class="stress-section">
+          <div class="sec-label">Target Truck</div>
+          <div class="stress-row">
+            <span class="stress-label">Truck</span>
+            <select class="write-input" id="stress-truck-sel" style="flex:1"></select>
+          </div>
+        </div>
+        <div class="stress-section">
+          <div class="sec-label">Force Parameters</div>
+          <div class="stress-row">
+            <span class="stress-label">Boost spike</span>
+            <input type="range" class="stress-input" id="st-boost" min="0" max="55" value="0" oninput="stressUpdate('boost',this.value)">
+            <span class="stress-val" id="stv-boost">0 psi</span>
+            <button class="stress-btn" onclick="stressApply('boost')">APPLY</button>
+          </div>
+          <div class="stress-row">
+            <span class="stress-label">Coolant temp</span>
+            <input type="range" class="stress-input" id="st-coolant" min="60" max="130" value="88" oninput="stressUpdate('coolant',this.value)">
+            <span class="stress-val" id="stv-coolant">88°C</span>
+            <button class="stress-btn" onclick="stressApply('coolant')">APPLY</button>
+          </div>
+          <div class="stress-row">
+            <span class="stress-label">Fuel rail pres</span>
+            <input type="range" class="stress-input" id="st-fuelPres" min="40" max="185" value="130" oninput="stressUpdate('fuelPres',this.value)">
+            <span class="stress-val" id="stv-fuelPres">130 MPa</span>
+            <button class="stress-btn" onclick="stressApply('fuelPres')">APPLY</button>
+          </div>
+          <div class="stress-row">
+            <span class="stress-label">RPM</span>
+            <input type="range" class="stress-input" id="st-rpm" min="600" max="2400" value="800" oninput="stressUpdate('rpm',this.value)">
+            <span class="stress-val" id="stv-rpm">800</span>
+            <button class="stress-btn" onclick="stressApply('rpm')">APPLY</button>
+          </div>
+          <div class="stress-row">
+            <span class="stress-label">Load</span>
+            <input type="range" class="stress-input" id="st-load" min="0" max="100" value="50" oninput="stressUpdate('load',this.value)">
+            <span class="stress-val" id="stv-load">50%</span>
+            <button class="stress-btn" onclick="stressApply('load')">APPLY</button>
+          </div>
+          <div class="stress-row">
+            <span class="stress-label">Oil temp</span>
+            <input type="range" class="stress-input" id="st-oilTemp" min="60" max="140" value="92" oninput="stressUpdate('oilTemp',this.value)">
+            <span class="stress-val" id="stv-oilTemp">92°C</span>
+            <button class="stress-btn" onclick="stressApply('oilTemp')">APPLY</button>
+          </div>
+          <div class="stress-row">
+            <span class="stress-label">DPF Soot</span>
+            <input type="range" class="stress-input" id="st-dpf" min="0" max="100" value="20" oninput="stressUpdate('dpf',this.value)">
+            <span class="stress-val" id="stv-dpf">20%</span>
+            <button class="stress-btn" onclick="stressApply('dpf')">APPLY</button>
+          </div>
+          <div class="stress-row" style="padding-top:4px;border-top:1px solid var(--borderB);">
+            <button class="stress-btn act" id="btn-stress-run" onclick="toggleStressRun()" style="flex:1;">▶ Run Stress Sim</button>
+            <button class="stress-btn green" onclick="resetStress()">Reset</button>
+          </div>
+        </div>
+        <div class="ttf-display" id="ttf-display">Select a truck and apply parameters to run predictive failure analysis.</div>
+      </div>
+    </div>
+
+    <!-- SNAPSHOTS -->
+    <div class="tpanel" id="panel-snaps">
+      <div style="padding:8px 12px;border-bottom:1px solid var(--borderB);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">
+        <span style="font-size:.6rem;font-family:var(--mono);color:var(--textDim);">Failure snapshots — auto-captured at threshold breach</span>
+        <button class="ftbtn dbtn" onclick="clearSnapshots()" style="font-size:.56rem;padding:3px 8px;">Clear All</button>
+      </div>
+      <div class="panel-scroll"><div class="snap-list" id="snap-list"></div></div>
+    </div>
+
+    <!-- READ/WRITE -->
+    <div class="tpanel" id="panel-write">
+      <div class="panel-scroll">
+        <div class="write-section">
+          <div class="sec-label">Target Truck</div>
+          <div class="write-row"><span class="write-label">Select truck</span><select class="write-input" id="wr-truck-sel"></select></div>
+        </div>
+        <div class="write-section">
+          <div class="sec-label">Read Operations</div>
+          <div class="write-row">
+            <span class="write-label">Read PID</span>
+            <select class="write-input" id="wr-pid-sel">
+              <option value="010C">010C — Engine RPM</option>
+              <option value="010D">010D — Vehicle Speed</option>
+              <option value="0105">0105 — Coolant Temp</option>
+              <option value="0104">0104 — Engine Load</option>
+              <option value="0110">0110 — MAF Rate</option>
+              <option value="0123">0123 — Fuel Rail Pres</option>
+              <option value="015C">015C — Oil Temp</option>
+              <option value="015D">015D — Inj Timing</option>
+              <option value="017C">017C — DPF Delta Pres</option>
+              <option value="0142">0142 — Battery Voltage</option>
+              <option value="03">03 — Read DTCs</option>
+              <option value="09 02">09 02 — VIN</option>
+            </select>
+            <button class="write-btn" onclick="readPID()">READ</button>
+          </div>
+          <div class="write-row"><span class="write-label">Read VIN</span><button class="write-btn" onclick="readVIN()">READ VIN</button></div>
+          <div class="write-row"><span class="write-label">Freeze Frame</span><button class="write-btn" onclick="readFreezeFrame()">READ FREEZE</button></div>
+        </div>
+        <div class="write-section">
+          <div class="sec-label">Write / Command</div>
+          <div class="write-row"><span class="write-label">Clear DTCs</span><button class="write-btn wdanger" onclick="writeClearDTCs()">WRITE — CLEAR</button></div>
+          <div class="write-row"><span class="write-label">Reset Adapts</span><button class="write-btn wdanger" onclick="writeResetAdapts()">WRITE — RESET</button></div>
+          <div class="write-row"><span class="write-label">DPF Force Regen</span><button class="write-btn wdanger" onclick="writeDPFRegen()">WRITE — REGEN</button></div>
+          <div class="write-row"><span class="write-label">EGR Reset</span><button class="write-btn wdanger" onclick="writeEGRReset()">WRITE — EGR RST</button></div>
+          <div class="write-row">
+            <span class="write-label">Custom AT Cmd</span>
+            <input class="write-input" id="custom-cmd" placeholder="e.g. ATDP" style="max-width:130px;">
+            <button class="write-btn" onclick="writeCustom()">SEND</button>
+          </div>
+        </div>
+        <div class="sec-label" style="padding:6px 12px 3px;">Operation Log</div>
+        <div class="write-log" id="write-log">Ready.</div>
+      </div>
+    </div>
+
+    <!-- ADAPTER -->
+    <div class="tpanel" id="panel-adapter">
+      <div class="panel-scroll">
+        <div class="adapter-grid">
+          <div class="adapter-card" id="adp-elm327" onclick="selectAdapter('elm327')">
+            <div class="ac-icon">🔌</div><div class="ac-name">ELM327 USB</div>
+            <div class="ac-desc">OBD2. Web Serial API. Chrome/Edge.</div>
+            <div class="ac-status na" id="adp-elm327-s">Not connected</div>
+          </div>
+          <div class="adapter-card" id="adp-nexiq" onclick="selectAdapter('nexiq')">
+            <div class="ac-icon">⚡</div><div class="ac-name">Nexiq USB-Link 2</div>
+            <div class="ac-desc">Class-8 J1939. RP1210. Node.js bridge.</div>
+            <div class="ac-status na" id="adp-nexiq-s">Not connected</div>
+          </div>
+          <div class="adapter-card" id="adp-bt" onclick="selectAdapter('bluetooth')">
+            <div class="ac-icon">📶</div><div class="ac-name">Bluetooth OBD</div>
+            <div class="ac-desc">ELM327 BT. Web Bluetooth. Experimental.</div>
+            <div class="ac-status na" id="adp-bt-s">Not connected</div>
+          </div>
+          <div class="adapter-card" id="adp-wifi" onclick="selectAdapter('wifi')">
+            <div class="ac-icon">📡</div><div class="ac-name">WiFi OBD</div>
+            <div class="ac-desc">TCP → ELM327 WiFi. Enter IP:port.</div>
+            <div class="ac-status na" id="adp-wifi-s">Not connected</div>
+          </div>
+          <div class="adapter-card" id="adp-rp1210" onclick="selectAdapter('rp1210')">
+            <div class="ac-icon">🔧</div><div class="ac-name">RP1210 Generic</div>
+            <div class="ac-desc">Dearborn, DG, any RP1210 adapter.</div>
+            <div class="ac-status na" id="adp-rp1210-s">Not connected</div>
+          </div>
+          <div class="adapter-card" id="adp-sim" onclick="selectAdapter('sim')" style="border-color:rgba(0,229,255,.2);">
+            <div class="ac-icon">🖥</div><div class="ac-name">Simulation</div>
+            <div class="ac-desc">Physics sim. No hardware needed.</div>
+            <div class="ac-status ok" id="adp-sim-s">Available</div>
+          </div>
+        </div>
+        <div class="adapter-config">
+          <div class="sec-label" style="padding-top:4px;">Config</div>
+          <div class="write-row"><span class="write-label">WiFi IP:Port</span><input class="write-input" id="adp-wifi-ip" placeholder="192.168.0.10:35000"></div>
+          <div class="write-row">
+            <span class="write-label">Baud Rate</span>
+            <select class="write-input" id="adp-baud">
+              <option value="38400">38400 (ELM327 std)</option>
+              <option value="115200">115200 (fast clone)</option>
+              <option value="500000">500000 (J1939)</option>
+            </select>
+          </div>
+          <div class="write-row">
+            <span class="write-label">Protocol</span>
+            <select class="write-input" id="adp-proto">
+              <option value="0">Auto (ATSP0)</option>
+              <option value="6">ISO 15765-4 CAN 500K</option>
+              <option value="7">ISO 15765-4 CAN 250K</option>
+              <option value="A">SAE J1939 250K</option>
+            </select>
+          </div>
+          <button class="write-btn" style="width:110px;" onclick="connectAdapter()">CONNECT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI -->
+    <div class="tpanel" id="panel-ai">
+      <div id="ai-inner">
+        <div id="ai-key-row">
+          <label for="ai-key">Claude API Key</label>
+          <input type="password" id="ai-key" placeholder="sk-ant-...">
+          <button id="ai-analyze-btn" onclick="aiAnalyzeAll()">⬡ Analyze Fleet</button>
+        </div>
+        <div id="ai-messages"></div>
+        <div id="ai-foot">
+          <textarea id="ai-prompt" placeholder="Ask about fleet diagnostics, parts life, failures…"></textarea>
+          <button id="ai-send" onclick="sendAI()">SEND</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════════ */
+const FLEET = {};
+let selectedTruck  = null;
+let simAllRunning  = false;
+let simTimer       = null;
+let activeAdapter  = 'sim';
+const aiHistory    = [];
+const SNAPSHOTS    = []; // failure snapshots array
+let stressRunning  = false;
+let stressTimer    = null;
+let stressOverrides = {}; // {key: value} applied on top of sim
+
+const TRUCK_TEMPLATES = [
+  {id:'T-001',name:'Peterbilt 389 — Unit 1',    engine:'Cummins X15'},
+  {id:'T-002',name:'Kenworth W900 — Unit 2',    engine:'PACCAR MX-13'},
+  {id:'T-003',name:'Freightliner Cascadia — 3', engine:'Detroit DD15'},
+  {id:'T-004',name:'International LT — Unit 4', engine:'Cummins X15'},
+  {id:'T-005',name:'Volvo VNL 760 — Unit 5',   engine:'Volvo D13'},
+  {id:'T-006',name:'Mack Anthem — Unit 6',      engine:'Mack MP8'},
+];
+
+const ZERO_DATA = () => ({
+  rpm:0,load:0,throttle:0,speed:0,coolant:85,oilTemp:92,iat:30,turboInlet:40,
+  fuelPres:120,maf:50,fuelRate:5,timing:8,boost:2,dpf:20,dpfDelta:1.2,egr:18,voltage:13.8,
+});
+
+// Parts health model — each truck gets this
+const ZERO_HEALTH = () => ({
+  turbo:      {h:1.0, wear:0, thermalCycles:0, boostHours:0},
+  headGasket: {h:1.0, wear:0, thermalCycles:0, overheatEvents:0},
+  injectors:  {h:1.0, wear:0, highPressCycles:0, carbonScore:0},
+  dpfFilter:  {h:1.0, wear:0, regenCount:0, sootLoad:0},
+  oilBearings:{h:1.0, wear:0, highTempHours:0, lowOilEvents:0},
+  egrValve:   {h:1.0, wear:0, cycleCount:0, carbonScore:0},
+  coolantPump:{h:1.0, wear:0, overheatHours:0},
+});
+
+// TTF constants (hours of stress to failure at max abuse)
+const PART_TTF_BASE = {
+  turbo:       {label:'Turbocharger',    maxH:15000, unit:'hr', failDTC:'P0299'},
+  headGasket:  {label:'Head Gasket',     maxH:8000,  unit:'hr', failDTC:'P0217'},
+  injectors:   {label:'Injectors',       maxH:20000, unit:'hr', failDTC:'P0201'},
+  dpfFilter:   {label:'DPF Filter',      maxH:200000,unit:'mi', failDTC:'P2463'},
+  oilBearings: {label:'Oil Bearings',    maxH:50000, unit:'hr', failDTC:'P0520'},
+  egrValve:    {label:'EGR Valve',       maxH:12000, unit:'hr', failDTC:'P0404'},
+  coolantPump: {label:'Coolant Pump',    maxH:40000, unit:'hr', failDTC:'P0217'},
+};
+
+function mkTruck(t){
+  return {
+    ...t,
+    online:false, phase: Math.random()*100,
+    modeIdx:0, forcedMode:null,
+    data: ZERO_DATA(),
+    health: ZERO_HEALTH(),
+    dtcs:[], vin:'1XPBD49X'+String(Math.floor(Math.random()*9e8)).padStart(9,'0'),
+    snapshotTaken:{}, // track which failure events already snapped
+  };
+}
+TRUCK_TEMPLATES.forEach(t => { FLEET[t.id] = mkTruck(t); });
+
+const PID_DEFS = {
+  core:    [{k:'rpm',l:'Engine RPM',u:'rpm',min:0,max:2200,wH:2000,dH:2100},
+            {k:'load',l:'Load',u:'%',min:0,max:100,wH:88,dH:97},
+            {k:'throttle',l:'Throttle',u:'%',min:0,max:100},
+            {k:'speed',l:'Speed',u:'mph',min:0,max:85}],
+  thermal: [{k:'coolant',l:'Coolant',u:'°C',min:60,max:120,wH:102,dH:112},
+            {k:'oilTemp',l:'Oil Temp',u:'°C',min:60,max:130,wH:118,dH:126},
+            {k:'iat',l:'Intake Air',u:'°C',min:20,max:80,wH:65,dH:74},
+            {k:'turboInlet',l:'Turbo Inlet',u:'°C',min:30,max:95,wH:80,dH:90}],
+  fuel:    [{k:'fuelPres',l:'Rail Pres',u:'MPa',min:80,max:180,wH:172,dH:178},
+            {k:'maf',l:'MAF',u:'g/s',min:0,max:500,wH:460,dH:490},
+            {k:'fuelRate',l:'Fuel Rate',u:'L/h',min:0,max:80,wH:70,dH:78},
+            {k:'timing',l:'Inj Timing',u:'°',min:-5,max:25,wH:22,dH:24}],
+  after:   [{k:'boost',l:'Boost',u:'psi',min:0,max:50,wH:43,dH:47},
+            {k:'dpf',l:'DPF Soot',u:'%',min:0,max:100,wH:72,dH:90},
+            {k:'dpfDelta',l:'DPF ΔP',u:'kPa',min:0,max:20,wH:12,dH:17},
+            {k:'egr',l:'EGR',u:'%',min:0,max:40,wH:35,dH:39}],
+};
+
+/* ════════════════════════════════════════════════════════
+   PARTS WEAR ENGINE
+   Each tick accumulates wear based on live PID stress.
+   Wear rate = normalized stress * decay constant.
+════════════════════════════════════════════════════════ */
+function updatePartHealth(t){
+  const d = t.data;
+  const h = t.health;
+  const DT = 0.00003; // base delta per tick (~110ms) → ~1hr sim = ~2min real
+
+  // TURBO — boost pressure + inlet temp stress
+  const boostStress = Math.max(0, (d.boost-30)/20);        // 0 below 30psi, 1 at 50psi
+  const turboTempStress = Math.max(0, (d.turboInlet-70)/25);
+  h.turbo.wear += DT * (1 + boostStress*3 + turboTempStress*2);
+  if(d.boost > 40) h.turbo.boostHours += DT;
+
+  // HEAD GASKET — coolant temp cycles
+  const coolStress = Math.max(0, (d.coolant-95)/20);       // 0 below 95, 1 at 115
+  h.headGasket.wear += DT * (1 + coolStress*5);
+  if(d.coolant > 100) h.headGasket.overheatEvents += DT;
+  h.headGasket.thermalCycles += DT * Math.abs(d.coolant - 88) * 0.01;
+
+  // INJECTORS — fuel rail pressure extremes + carbon from load
+  const presStress = Math.max(0, (d.fuelPres-150)/30);     // stress above 150 MPa
+  const presLowStress = Math.max(0, (90-d.fuelPres)/50);   // low pressure cavitation
+  const carbonRate = (d.load/100)*DT*0.5;
+  h.injectors.wear += DT * (1 + presStress*3 + presLowStress*2);
+  h.injectors.carbonScore += carbonRate;
+  h.injectors.highPressCycles += presStress*DT;
+
+  // DPF — soot load direct driver
+  const dpfStress = d.dpf/100;
+  h.dpfFilter.wear += DT * (0.5 + dpfStress*4);
+  h.dpfFilter.sootLoad = d.dpf; // direct reading
+  if(d.dpf < 10 && h.dpfFilter.sootLoad > 80) h.dpfFilter.regenCount++;
+
+  // OIL BEARINGS — oil temp high + RPM stress
+  const oilStress = Math.max(0, (d.oilTemp-110)/20);       // 0 below 110, 1 at 130
+  const rpmStress = Math.max(0, (d.rpm-1800)/600);
+  h.oilBearings.wear += DT * (1 + oilStress*4 + rpmStress*2);
+  if(d.oilTemp > 118) h.oilBearings.highTempHours += DT;
+
+  // EGR VALVE — cycling and carbon
+  const egrCarbon = (d.egr/40)*DT*0.3;
+  h.egrValve.wear += DT * (0.8 + egrCarbon*5);
+  h.egrValve.carbonScore += egrCarbon;
+  h.egrValve.cycleCount += DT * 10;
+
+  // COOLANT PUMP — overheat events
+  const pumpStress = Math.max(0, (d.coolant-100)/20);
+  h.coolantPump.wear += DT * (1 + pumpStress*3);
+  if(d.coolant > 105) h.coolantPump.overheatHours += DT;
+
+  // Compute health % from accumulated wear (clamped 0-1)
+  Object.keys(h).forEach(k => {
+    h[k].h = Math.max(0, 1 - h[k].wear);
+  });
+
+  // Check for failure events → snapshot
+  Object.keys(h).forEach(k => {
+    const def = PART_TTF_BASE[k];
+    if(!def) return;
+    if(h[k].h < 0.2 && !t.snapshotTaken[k+'_critical']){
+      t.snapshotTaken[k+'_critical'] = true;
+      takeSnapshot(t, k, 'CRITICAL', def.failDTC);
+    }
+    if(h[k].h <= 0 && !t.snapshotTaken[k+'_failed']){
+      t.snapshotTaken[k+'_failed'] = true;
+      takeSnapshot(t, k, 'FAILED', def.failDTC);
+      if(!t.dtcs.find(x=>x.code===def.failDTC)){
+        t.dtcs.push({code:def.failDTC, desc:def.label+' Failure'});
+      }
+    }
+  });
+}
+
+/* Predictive TTF — hours remaining at current wear rate */
+function calcTTF(t){
+  const h = t.health;
+  const results = {};
+  Object.keys(h).forEach(k => {
+    const def = PART_TTF_BASE[k];
+    if(!def) return;
+    const health = h[k].h;
+    const wearRate = h[k].wear; // total wear accumulated
+    // estimate remaining hours: health% / wear_rate_per_tick * ticks_per_hour
+    const ticksPerHour = (1000/110)*3600;
+    const wearPerTick = wearRate > 0 ? wearRate / Math.max(1, t.phase*100) : 0.00001;
+    const ticksRemaining = health > 0 ? health / wearPerTick : 0;
+    const hoursRemaining = ticksRemaining / ticksPerHour;
+    results[k] = {
+      label: def.label,
+      health: health,
+      hoursRemaining: Math.max(0, hoursRemaining),
+      unit: def.unit,
+      status: health > 0.6 ? 'ok' : health > 0.3 ? 'warn' : health > 0.1 ? 'critical' : 'failed',
+    };
+  });
+  return results;
+}
+
+/* ════════════════════════════════════════════════════════
+   FAILURE SNAPSHOT
+   Captures full 3D-engine state at time of breach.
+════════════════════════════════════════════════════════ */
+function takeSnapshot(t, partKey, severity, dtcCode){
+  const snap = {
+    id: Date.now(),
+    ts: new Date().toLocaleTimeString(),
+    truckId: t.id,
+    truckName: t.name,
+    engine: t.engine,
+    partKey,
+    partLabel: PART_TTF_BASE[partKey]?.label || partKey,
+    severity,
+    dtcCode,
+    mode: MODES[t.modeIdx||0],
+    data: {...t.data},                      // full PID snapshot
+    health: JSON.parse(JSON.stringify(t.health)), // full health snapshot
+    camState: {rotY, rotX},                 // 3D camera at time of event
+  };
+  SNAPSHOTS.unshift(snap);
+  if(SNAPSHOTS.length > 50) SNAPSHOTS.pop();
+  renderSnapshots();
+  // Flash overlay if it's the selected truck
+  if(selectedTruck === t.id) showSnapOverlay(snap);
+}
+
+let overlayTimer = null;
+function showSnapOverlay(snap){
+  const ov = document.getElementById('snap-overlay');
+  const lbl = document.getElementById('snap-overlay-ts');
+  lbl.textContent = snap.ts + ' — ' + snap.partLabel + ' ' + snap.severity;
+  ov.classList.add('active');
+  if(overlayTimer) clearTimeout(overlayTimer);
+  overlayTimer = setTimeout(()=>ov.classList.remove('active'), 4000);
+}
+
+/* ════════════════════════════════════════════════════════
+   THREE.JS ENGINE — with part-health mesh response
+════════════════════════════════════════════════════════ */
+const cvs  = document.getElementById('eng-canvas');
+const wrap = document.getElementById('eng-wrap');
+const renderer = new THREE.WebGLRenderer({canvas:cvs, antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.setClearColor(0x000000, 1);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x000000, 0.042);
+const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+cam.position.set(0, 3.2, 9.5);
+cam.lookAt(0, 0.3, 0);
+
+scene.add(new THREE.AmbientLight(0x001104, 0.3));
+const ml = new THREE.PointLight(0x00ff41, 3.5, 28);
+ml.position.set(0, 7, 5); scene.add(ml);
+const bl = new THREE.PointLight(0x00e5ff, 2, 18);
+bl.position.set(-6, 2, 0); scene.add(bl);
+const pl2 = new THREE.PointLight(0xbf00ff, 1.5, 18);
+pl2.position.set(6, 2, 0); scene.add(pl2);
+const ugl = new THREE.PointLight(0x00ff41, 1, 8);
+ugl.position.set(0, -1, 0); scene.add(ugl);
+
+// Part failure glow lights — invisible by default
+const failGlows = {
+  turbo:      new THREE.PointLight(0xff2200, 0, 4),
+  headGasket: new THREE.PointLight(0xff6600, 0, 5),
+  injectors:  new THREE.PointLight(0xff9900, 0, 3),
+  dpfFilter:  new THREE.PointLight(0xaa2200, 0, 4),
+  oilBearings:new THREE.PointLight(0xff0000, 0, 4),
+  egrValve:   new THREE.PointLight(0xff4400, 0, 3),
+};
+
+function mat(col, emissive, rough=0.25, metal=0.88){
+  return new THREE.MeshStandardMaterial({color:col,emissive,emissiveIntensity:.5,roughness:rough,metalness:metal});
+}
+
+const eng = new THREE.Group(); scene.add(eng);
+
+const block = new THREE.Mesh(new THREE.BoxGeometry(5.8,1.6,2.8), mat(0x050e06,0x001808,.4,.75));
+block.position.y=-.5; block.receiveShadow=true; eng.add(block);
+
+const pan = new THREE.Mesh(new THREE.BoxGeometry(5.4,.55,2.4), mat(0x020804,0x000a03,.55,.68));
+pan.position.y=-1.48; eng.add(pan);
+
+// Head gasket — separate mesh so we can stress-color it
+const head = new THREE.Mesh(new THREE.BoxGeometry(5.8,.15,2.8), mat(0x0a1a0a,0x001a08,.3,.8));
+head.position.y=.35; eng.add(head);
+
+const cylinder_head = new THREE.Mesh(new THREE.BoxGeometry(5.8,.55,2.8), mat(0x081408,0x001a08,.32,.78));
+cylinder_head.position.y=.65; eng.add(cylinder_head);
+
+const vc = new THREE.Mesh(new THREE.BoxGeometry(5.6,.5,2.6), mat(0x0c2010,0x003010,.28,.82));
+vc.position.y=1.25; eng.add(vc);
+
+const NUM=6, SPC=0.88, SX=-(NUM-1)*SPC/2;
+const bores=[], pistons=[], injectors3d=[], cylFires=[];
+for(let i=0;i<NUM;i++){
+  const x=SX+i*SPC;
+  const bore=new THREE.Mesh(new THREE.CylinderGeometry(.295,.295,1.85,18),
+    new THREE.MeshStandardMaterial({color:0x020802,roughness:.7,metalness:.9,emissive:0x000000}));
+  bore.position.set(x,.1,0); eng.add(bore); bores.push(bore);
+  const piston=new THREE.Mesh(new THREE.CylinderGeometry(.275,.275,.2,18), mat(0x182818,0x002008,.22,.92));
+  piston.position.set(x,.32,0); eng.add(piston); pistons.push(piston);
+  const inj=new THREE.Mesh(new THREE.CylinderGeometry(.055,.04,.55,8), mat(0x203828,0x002a10,.2,.94));
+  inj.position.set(x,1.42,.88); eng.add(inj); injectors3d.push(inj);
+  const fl=new THREE.PointLight(0xff5500,0,1.8);
+  fl.position.set(x,.35,0); scene.add(fl); cylFires.push(fl);
+}
+
+const im=new THREE.Mesh(new THREE.BoxGeometry(5.5,.9,1.1), mat(0x0e2018,0x001808,.35,.72));
+im.position.set(0,1.62,-1.62); eng.add(im);
+
+// Turbo — has own health glow
+const turboMesh=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.72,22), mat(0x1a5030,0x003820,.18,.92));
+turboMesh.rotation.z=Math.PI/2; turboMesh.position.set(3.2,1.18,-2.02); eng.add(turboMesh);
+const turboGlow=new THREE.PointLight(0x00e5ff,0,5);
+turboGlow.position.copy(turboMesh.position); scene.add(turboGlow);
+
+// EGR valve mesh
+const egrMesh=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.5,8), mat(0x1a2818,0x001408,.3,.8));
+egrMesh.position.set(-2.5,1.3,-1.8); eng.add(egrMesh);
+
+// Exhaust / DPF area
+const exh=new THREE.Mesh(new THREE.BoxGeometry(5.5,.5,.62), mat(0x1a0800,0x280600,.5,.78));
+exh.position.set(0,.9,1.82); eng.add(exh);
+
+// Fuel rail
+const rail=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,5.65,8), mat(0x203a28,0x002808,.18,.96));
+rail.rotation.z=Math.PI/2; rail.position.set(0,1.72,.92); eng.add(rail);
+
+// Oil pan glow point (bearings)
+const oilGlow = new THREE.PointLight(0x885500, 0, 3);
+oilGlow.position.set(0,-1.4,0); scene.add(oilGlow);
+
+// Position fail glows at their parts
+failGlows.turbo.position.copy(turboMesh.position); scene.add(failGlows.turbo);
+failGlows.headGasket.position.set(0,.35,0); scene.add(failGlows.headGasket);
+failGlows.injectors.position.set(0,1.42,.88); scene.add(failGlows.injectors);
+failGlows.dpfFilter.position.set(0,.9,2.5); scene.add(failGlows.dpfFilter);
+failGlows.oilBearings.position.set(0,-1.2,0); scene.add(failGlows.oilBearings);
+failGlows.egrValve.position.copy(egrMesh.position); scene.add(failGlows.egrValve);
+
+const grid3d=new THREE.GridHelper(32,32,0x002208,0x001004);
+grid3d.position.y=-2.4; scene.add(grid3d);
+
+const ring=new THREE.Mesh(new THREE.TorusGeometry(3.2,.06,8,60),
+  new THREE.MeshBasicMaterial({color:0x00ff41,transparent:true,opacity:.25}));
+ring.rotation.x=Math.PI/2; ring.position.y=-2.35; scene.add(ring);
+
+// Camera orbit
+let rotY=.15, rotX=.22, isDrag=false, lx=0, ly=0;
+cvs.addEventListener('mousedown', e=>{isDrag=true;lx=e.clientX;ly=e.clientY;});
+window.addEventListener('mouseup', ()=>isDrag=false);
+window.addEventListener('mousemove', e=>{
+  if(!isDrag)return;
+  rotY+=(e.clientX-lx)*.008; rotX+=(e.clientY-ly)*.006;
+  rotX=Math.max(-.4,Math.min(.75,rotX)); lx=e.clientX; ly=e.clientY;
+});
+cvs.addEventListener('wheel', e=>{e.preventDefault();cam.position.multiplyScalar(e.deltaY>0?1.08:.93);},{passive:false});
+let tl=null;
+cvs.addEventListener('touchstart', e=>{tl={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
+cvs.addEventListener('touchmove', e=>{
+  if(!tl)return;
+  rotY+=(e.touches[0].clientX-tl.x)*.008; rotX+=(e.touches[0].clientY-tl.y)*.006;
+  rotX=Math.max(-.4,Math.min(.75,rotX)); tl={x:e.touches[0].clientX,y:e.touches[0].clientY};
+},{passive:true});
+
+function resizeR(){
+  const w=wrap.clientWidth,h=wrap.clientHeight;
+  if(w<1||h<1)return;
+  renderer.setSize(w,h); cam.aspect=w/h; cam.updateProjectionMatrix();
+}
+new ResizeObserver(resizeR).observe(wrap); resizeR();
+
+let frame=0,fireIdx=0,lastFire=0;
+const FIRING_ORDER=[0,4,2,5,1,3];
+
+// Helper: lerp a color toward target based on stress 0-1
+function lerpColor(mesh, stressNorm, okColor, stressColor){
+  const ok = new THREE.Color(okColor);
+  const bad = new THREE.Color(stressColor);
+  ok.lerp(bad, stressNorm);
+  mesh.material.emissive.copy(ok);
+  mesh.material.emissiveIntensity = 0.4 + stressNorm * 1.2;
+}
+
+function animate(){
+  requestAnimationFrame(animate); frame++;
+  const R=cam.position.length();
+  cam.position.x=R*Math.sin(rotY)*Math.cos(rotX);
+  cam.position.y=R*Math.sin(rotX);
+  cam.position.z=R*Math.cos(rotY)*Math.cos(rotX);
+  cam.lookAt(0,.4,0);
+
+  const td  = selectedTruck ? FLEET[selectedTruck].data  : ZERO_DATA();
+  const th  = selectedTruck ? FLEET[selectedTruck].health : ZERO_HEALTH();
+  const rpm = td.rpm||0;
+  const spd = (rpm/60)*2*Math.PI/60;
+
+  // Pistons + injector pulse
+  for(let i=0;i<NUM;i++){
+    const phase=FIRING_ORDER.indexOf(i)/NUM*Math.PI*2;
+    pistons[i].position.y=.32+Math.sin(frame*spd+phase)*.22;
+    const injHealth = th.injectors.h;
+    const injEmissive = Math.max(0,Math.sin(frame*spd+phase+Math.PI))*.9*(rpm/1000);
+    injectors3d[i].material.emissiveIntensity = injEmissive;
+    // injector health → color shift green→yellow→red
+    const injStress = 1-injHealth;
+    injectors3d[i].material.emissive.setRGB(injStress*.6, (1-injStress)*.4, 0);
+  }
+
+  // Cylinder firing
+  if(rpm>300){
+    const fpf=Math.max(3,Math.round(60/(rpm/60*NUM*2)));
+    if(frame-lastFire>fpf){
+      cylFires[FIRING_ORDER[fireIdx]]?.intensity && (cylFires[FIRING_ORDER[fireIdx]].intensity=0);
+      bores[FIRING_ORDER[fireIdx]]?.material.emissive.set(0x000000);
+      document.getElementById('ci-'+FIRING_ORDER[fireIdx])?.classList.remove('fire');
+      fireIdx=(fireIdx+1)%NUM;
+      const ac=FIRING_ORDER[fireIdx];
+      const baseIntensity=1+td.load/60;
+      cylFires[ac].intensity=baseIntensity * th.oilBearings.h; // worn bearings = less power
+      cylFires[ac].color.set(td.oilTemp>115?0xff1100:0xff5500);
+      bores[ac].material.emissive.set(0x220800);
+      document.getElementById('ci-'+ac)?.classList.add('fire');
+      // worn injector → orange tint on cylinder indicator
+      const cylEl=document.getElementById('ci-'+ac);
+      if(cylEl){
+        if(th.injectors.h<0.3) cylEl.classList.add('fail');
+        else if(th.injectors.h<0.6) cylEl.classList.add('worn');
+      }
+      document.getElementById('eb-fire').textContent='CYL '+(ac+1);
+      lastFire=frame;
+    }
+  } else if(rpm===0){
+    cylFires.forEach(f=>f.intensity=0);
+    bores.forEach(b=>b.material.emissive.set(0x000000));
+    document.querySelectorAll('.cyl-ind').forEach(el=>{el.classList.remove('fire','worn','fail');});
+  }
+
+  // HEAD GASKET — color shift on head mesh based on health
+  const hgStress = Math.max(0,(1-th.headGasket.h));
+  lerpColor(head, hgStress, 0x001808, 0x4a0800);
+  failGlows.headGasket.intensity = hgStress > 0.5 ? (hgStress-0.5)*4 : 0;
+
+  // TURBO mesh
+  const turboStress=1-th.turbo.h;
+  turboGlow.intensity=(td.boost/50)*2.2;
+  turboGlow.color.set(turboStress>0.5?0xff3300:0x00e5ff);
+  turboMesh.rotation.y=frame*(td.boost/50)*.35;
+  failGlows.turbo.intensity = turboStress>0.6?(turboStress-0.6)*5:0;
+  lerpColor(turboMesh, turboStress, 0x003820, 0x3a0800);
+  document.getElementById('eb-boost').textContent='BOOST '+(td.boost||0).toFixed(1)+'psi';
+
+  // DPF — exhaust glows darker/redder with soot load
+  const dpfStress=td.dpf/100;
+  lerpColor(exh, dpfStress, 0x280600, 0x660000);
+  failGlows.dpfFilter.intensity = dpfStress>0.8?(dpfStress-0.8)*8:0;
+
+  // OIL BEARINGS — pan glow
+  const oilStress=1-th.oilBearings.h;
+  oilGlow.intensity=oilStress>0.4?(oilStress-0.4)*3:0;
+  oilGlow.color.set(oilStress>0.7?0xff0000:0x885500);
+  lerpColor(pan, oilStress, 0x000a03, 0x3a0000);
+  failGlows.oilBearings.intensity=oilStress>0.7?(oilStress-0.7)*4:0;
+
+  // EGR valve color
+  const egrStress=1-th.egrValve.h;
+  lerpColor(egrMesh, egrStress, 0x001408, 0x2a0800);
+  failGlows.egrValve.intensity=egrStress>0.6?(egrStress-0.6)*3:0;
+
+  // Overall health badge
+  const minH=Math.min(...Object.values(th).map(p=>p.h));
+  const hBadge=document.getElementById('eb-health');
+  if(minH<0.5){
+    hBadge.style.display='';
+    hBadge.textContent=`HEALTH ${Math.round(minH*100)}%`;
+    hBadge.className='ebadge fail';
+  } else {
+    hBadge.style.display='none';
+  }
+
+  ring.material.opacity=.12+Math.sin(frame*.04)*.1+(rpm/2200)*.15;
+  ring.material.color.set(rpm>1500?0x00e5ff:0x00ff41);
+  eng.rotation.z=Math.sin(frame*.014)*.003*(rpm>0?1:0);
+  ml.color.setHSL(.32+Math.sin(frame*.003)*.05,1,.5);
+  renderer.render(scene,cam);
+}
+animate();
+
+/* ════════════════════════════════════════════════════════
+   SIMULATION
+════════════════════════════════════════════════════════ */
+const MODES=['idle','warmup','cruise','load','regen','coast'];
+
+function simStep(t){
+  t.phase+=.04;
+  const modeIdx=t.forcedMode!==null?t.forcedMode:(Math.floor(t.phase/15))%MODES.length;
+  t.modeIdx=modeIdx;
+  const m=MODES[modeIdx], d=t.data, p=t.phase, r=()=>Math.random();
+
+  switch(m){
+    case 'idle':   d.rpm=685+Math.sin(p*.3)*20+r()*12; d.load=8+r()*4; d.speed=0; d.fuelRate=2+r()*.4; break;
+    case 'warmup': d.rpm=750+Math.sin(p*.4)*30+r()*18; d.load=14+r()*5; d.speed=10+r()*5; d.fuelRate=4+r()*.8; break;
+    case 'cruise': d.rpm=1420+Math.sin(p*.15)*120+r()*22; d.load=48+Math.sin(p*.2)*14+r()*5; d.speed=65+Math.sin(p*.1)*10+r()*3; d.fuelRate=20+r()*3; break;
+    case 'load':   d.rpm=1850+Math.sin(p*.25)*160+r()*28; d.load=84+Math.sin(p*.3)*9+r()*4; d.speed=45+Math.sin(p*.12)*14+r()*3; d.fuelRate=45+r()*8; break;
+    case 'regen':  d.rpm=1100+r()*80; d.load=40+r()*8; d.speed=58+r()*6; d.fuelRate=28+r()*5; d.dpf=Math.max(5,d.dpf-.08); break;
+    case 'coast':  d.rpm=Math.max(650,d.rpm-8+r()*3); d.load=Math.max(5,d.load-2); d.speed=Math.max(0,d.speed-.5); d.fuelRate=1.5+r()*.3; break;
+  }
+  d.throttle=d.load*.95+r()*3;
+  d.boost=m==='idle'?1+r()*.3:8+(d.load/100)*36+r()*2;
+  d.maf=15+(d.rpm/2000)*220+(d.boost/50)*80+r()*8;
+  d.fuelPres=110+(d.load/100)*62+r()*4;
+  d.timing=5+(d.load/100)*14+r()*1.5;
+  d.turboInlet=38+(d.boost/50)*40+r()*4;
+  d.voltage=13.8+Math.sin(p*.05)*.3+r()*.1;
+  d.egr=m==='load'?4+r()*3:18+Math.sin(p*.3)*10;
+  if(m!=='regen') d.dpf=Math.min(100,d.dpf+.003);
+  d.dpfDelta=.3+(d.dpf/100)*10+r()*.1;
+  const tc=m==='load'?98:m==='idle'?80:88;
+  d.coolant+=(tc-d.coolant)*.004+r()*.18;
+  d.oilTemp+=(d.coolant+10-d.oilTemp)*.003+r()*.12;
+  d.iat=32+(d.boost/50)*28+Math.sin(p*.1)*4+r()*2;
+  t.online=true;
+
+  // Apply stress overrides if this is the stress-test truck
+  const stressId=document.getElementById('stress-truck-sel')?.value;
+  if(stressRunning && t.id===stressId){
+    Object.keys(stressOverrides).forEach(k=>{ d[k]=stressOverrides[k]; });
+  }
+
+  // Update part wear
+  updatePartHealth(t);
+
+  // DTC injection
+  if(d.dpf>80    &&!t.dtcs.find(x=>x.code==='P2463')) t.dtcs.push({code:'P2463',desc:'DPF Soot Accumulation'});
+  if(d.coolant>104&&!t.dtcs.find(x=>x.code==='P0217')) t.dtcs.push({code:'P0217',desc:'Engine Coolant Temp High'});
+  if(d.fuelPres<100&&!t.dtcs.find(x=>x.code==='P0087')) t.dtcs.push({code:'P0087',desc:'Fuel Rail Pressure Low'});
+}
+
+function toggleSimAll(){
+  if(simAllRunning){
+    clearInterval(simTimer); simAllRunning=false;
+    Object.values(FLEET).forEach(t=>{t.online=false;t.data=ZERO_DATA();t.forcedMode=null;});
+    document.getElementById('btn-sim-all').textContent='▶ Simulate All';
+    document.getElementById('btn-sim-all').classList.remove('act');
+    document.getElementById('hd-conn').className='hdot';
+    document.getElementById('hd-conn-lbl').textContent='OFFLINE';
+  } else {
+    simAllRunning=true;
+    document.getElementById('btn-sim-all').textContent='⏹ Stop Sim';
+    document.getElementById('btn-sim-all').classList.add('act');
+    document.getElementById('hd-conn').className='hdot warn';
+    document.getElementById('hd-conn-lbl').textContent='SIMULATED';
+    simTimer=setInterval(()=>{
+      Object.values(FLEET).forEach(t=>simStep(t));
+      renderAll();
+    },110);
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   STRESS TEST
+════════════════════════════════════════════════════════ */
+const STRESS_UNITS={'boost':'psi','coolant':'°C','fuelPres':' MPa','rpm':'','load':'%','oilTemp':'°C','dpf':'%'};
+
+function stressUpdate(key, val){
+  document.getElementById('stv-'+key).textContent = val + (STRESS_UNITS[key]||'');
+}
+
+function stressApply(key){
+  const val = parseFloat(document.getElementById('st-'+key).value);
+  stressOverrides[key] = val;
+  logWrite(`STRESS: ${key} locked to ${val}${STRESS_UNITS[key]||''}`);
+  updateTTFDisplay();
+}
+
+function toggleStressRun(){
+  const btn=document.getElementById('btn-stress-run');
+  if(stressRunning){
+    stressRunning=false; stressOverrides={};
+    btn.textContent='▶ Run Stress Sim'; btn.classList.remove('act');
+    logWrite('Stress sim stopped. Parameters released.');
+  } else {
+    const tid=document.getElementById('stress-truck-sel').value;
+    if(!tid){logWrite('Select a truck first.');return;}
+    if(!simAllRunning) toggleSimAll();
+    stressRunning=true;
+    btn.textContent='⏹ Stop Stress'; btn.classList.add('act');
+    logWrite(`Stress sim running on ${tid}. Parts wear accelerated.`);
+  }
+}
+
+function resetStress(){
+  stressOverrides={};
+  ['boost','coolant','fuelPres','rpm','load','oilTemp','dpf'].forEach(k=>{
+    const el=document.getElementById('st-'+k);
+    if(el){
+      const defaults={boost:0,coolant:88,fuelPres:130,rpm:800,load:50,oilTemp:92,dpf:20};
+      el.value=defaults[k];
+      stressUpdate(k, defaults[k]);
+    }
+  });
+  logWrite('Stress parameters reset.');
+  updateTTFDisplay();
+}
+
+function updateTTFDisplay(){
+  const tid=document.getElementById('stress-truck-sel')?.value;
+  const el=document.getElementById('ttf-display');
+  if(!tid||!FLEET[tid]){el.textContent='Select a truck.';return;}
+  const ttf=calcTTF(FLEET[tid]);
+  el.innerHTML=Object.entries(ttf).map(([k,v])=>{
+    const bar=Math.round(v.health*20);
+    const barStr='█'.repeat(bar)+'░'.repeat(20-bar);
+    const ttfHr=v.hoursRemaining<9999?v.hoursRemaining.toFixed(0):'∞';
+    const col=v.status==='ok'?'var(--g2)':v.status==='warn'?'var(--warn)':v.status==='critical'||v.status==='failed'?'var(--danger)':'var(--g2)';
+    return `<span style="color:${col}">${v.label.padEnd(16)}</span> ${barStr} ${Math.round(v.health*100).toString().padStart(3)}% TTF:${ttfHr}hr`;
+  }).join('\n');
+}
+
+/* ════════════════════════════════════════════════════════
+   RENDER
+════════════════════════════════════════════════════════ */
+function pidClass(def,v){
+  if(def.dH&&v>=def.dH)return 'd';if(def.wH&&v>=def.wH)return 'w';
+  if(def.dL&&v<=def.dL)return 'd';if(def.wL&&v<=def.wL)return 'w';
+  return '';
+}
+function fv(v,dec=1){return(typeof v==='number'&&isFinite(v))?v.toFixed(dec):'—';}
+
+function renderFleet(){
+  const gridEl=document.getElementById('truck-grid');
+  const selEl=document.getElementById('wr-truck-sel');
+  const stressSel=document.getElementById('stress-truck-sel');
+  const prevSel=selEl.value;
+  selEl.innerHTML=''; stressSel.innerHTML=''; gridEl.innerHTML='';
+
+  Object.values(FLEET).forEach(t=>{
+    const d=t.data;
+    const faults=t.dtcs.length;
+    const minH=t.health?Math.min(...Object.values(t.health).map(p=>p.h)):1;
+    const status=!t.online?'offline':faults>0?'fault':minH<0.3?'fault':d.load>85?'warn':'online';
+    const isSel=selectedTruck===t.id;
+    gridEl.innerHTML+=`<div class="truck-card${isSel?' selected':''}" onclick="selectTruck('${t.id}')">
+      <div class="tc-header">
+        <span class="tc-id">${t.id}</span>
+        <span class="tc-name">${t.name}</span>
+        <span class="tc-status ${status}">${status.toUpperCase()}</span>
+      </div>
+      <div class="tc-body">
+        <div class="tc-pid"><div class="tc-pid-l">RPM</div><div class="tc-pid-v${d.rpm>2000?' d':''}">${fv(d.rpm,0)}</div></div>
+        <div class="tc-pid"><div class="tc-pid-l">LOAD</div><div class="tc-pid-v${d.load>88?' w':''}">${fv(d.load,0)}%</div></div>
+        <div class="tc-pid"><div class="tc-pid-l">CLT</div><div class="tc-pid-v${d.coolant>102?' d':''}">${fv(d.coolant,0)}°</div></div>
+        <div class="tc-pid"><div class="tc-pid-l">BOOST</div><div class="tc-pid-v">${fv(d.boost,1)}psi</div></div>
+        <div class="tc-pid"><div class="tc-pid-l">OIL</div><div class="tc-pid-v${d.oilTemp>118?' d':''}">${fv(d.oilTemp,0)}°</div></div>
+        <div class="tc-pid"><div class="tc-pid-l">DPF</div><div class="tc-pid-v${d.dpf>72?' w':''}">${fv(d.dpf,0)}%</div></div>
+        <div class="tc-pid"><div class="tc-pid-l">HEALTH</div><div class="tc-pid-v${minH<0.3?' d':minH<0.6?' w':''}">${Math.round(minH*100)}%</div></div>
+        <div class="tc-pid"><div class="tc-pid-l">VOLT</div><div class="tc-pid-v">${fv(d.voltage,1)}V</div></div>
+      </div>
+      ${faults>0?`<div class="tc-dtcs">⚠ ${faults} fault${faults>1?'s':''}: ${t.dtcs.map(x=>x.code).join(', ')}</div>`:''}
+    </div>`;
+    const opt=`<option value="${t.id}"${t.id===prevSel?' selected':''}>${t.id} — ${t.name}</option>`;
+    selEl.innerHTML+=opt; stressSel.innerHTML+=opt;
+  });
+
+  const online=Object.values(FLEET).filter(t=>t.online).length;
+  document.getElementById('hd-fleet-lbl').textContent=`FLEET: ${online} ONLINE`;
+  document.getElementById('hd-fleet').className='hdot'+(online>0?' on':'');
+}
+
+function renderDiag(){
+  if(!selectedTruck)return;
+  const d=FLEET[selectedTruck].data;
+  ['core','thermal','fuel','after'].forEach(grp=>{
+    const el=document.getElementById('pid-'+grp); if(!el)return;
+    el.innerHTML=PID_DEFS[grp].map(def=>{
+      const v=d[def.k]??0, cls=pidClass(def,v);
+      const pct=Math.min(100,Math.max(0,((v-def.min)/(def.max-def.min))*100));
+      return `<div class="pid-row">
+        <span class="pid-name">${def.l}</span>
+        <span class="pid-val ${cls}">${fv(v,def.k==='rpm'?0:1)}${def.u}</span>
+        <div class="pid-bar-wrap"><div class="pid-bar ${cls}" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+  });
+  const t=FLEET[selectedTruck];
+  document.getElementById('dtc-list').innerHTML=t.dtcs.length
+    ?t.dtcs.map((dtc,i)=>`<div class="dtc-row">
+        <span class="dtc-code">${dtc.code}</span>
+        <span class="dtc-desc">${dtc.desc}</span>
+        <button class="dtc-clr" onclick="clearDTC('${selectedTruck}',${i})">CLR</button>
+      </div>`).join('')
+    :'<div class="no-fault">No active faults</div>';
+}
+
+function renderParts(){
+  const el=document.getElementById('parts-grid');
+  if(!selectedTruck){el.innerHTML='<div style="padding:20px;font-size:.65rem;color:var(--textDim);font-family:var(--mono);">Select a truck to view parts health.</div>';return;}
+  const ttf=calcTTF(FLEET[selectedTruck]);
+  el.innerHTML=Object.entries(ttf).map(([k,v])=>{
+    const pct=Math.round(v.health*100);
+    const barW=Math.max(0,pct);
+    const barCol=v.status==='ok'?'linear-gradient(90deg,var(--g1),var(--g3))':v.status==='warn'?'linear-gradient(90deg,var(--warn),#ff8c00)':'linear-gradient(90deg,var(--danger),#ff6000)';
+    const ttfHr=v.hoursRemaining<9999?v.hoursRemaining.toFixed(0):'∞';
+    return `<div class="part-card ${v.status==='critical'||v.status==='failed'?'critical':v.status==='warn'?'warn':''}">
+      <div class="part-name">${v.label}</div>
+      <div class="part-health-bar"><div class="part-health-fill" style="width:${barW}%;background:${barCol}"></div></div>
+      <div class="part-stats"><span style="color:${v.status==='ok'?'var(--g2)':v.status==='warn'?'var(--warn)':'var(--danger)'}">${pct}% HEALTH</span><span>${v.status.toUpperCase()}</span></div>
+      <div class="part-ttf ${v.status}">TTF: ${ttfHr} ${v.unit}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderSnapshots(){
+  const el=document.getElementById('snap-list'); if(!el)return;
+  if(!SNAPSHOTS.length){el.innerHTML='<div class="no-snaps">No failure events yet. Run simulation to accumulate part wear.</div>';return;}
+  el.innerHTML=SNAPSHOTS.map((s,i)=>`
+    <div class="snap-card${selectedSnap===i?' selected-snap':''}" onclick="viewSnapshot(${i})">
+      <div class="snap-header">
+        <span class="snap-ts">⚠ ${s.ts} — ${s.severity}</span>
+        <button class="snap-restore" onclick="restoreSnapshot(${i})">RESTORE VIEW</button>
+      </div>
+      <div class="snap-fault">${s.partLabel} — ${s.dtcCode} — ${s.truckId}</div>
+      <div class="snap-pids">RPM:${fv(s.data.rpm,0)} LOAD:${fv(s.data.load,0)}% CLT:${fv(s.data.coolant,0)}°C BOOST:${fv(s.data.boost,1)}psi DPF:${fv(s.data.dpf,0)}% MODE:${s.mode}</div>
+    </div>`).join('');
+}
+
+let selectedSnap = null;
+function viewSnapshot(idx){
+  selectedSnap=idx;
+  const s=SNAPSHOTS[idx];
+  if(s) showSnapOverlay(s);
+  renderSnapshots();
+}
+
+function restoreSnapshot(idx){
+  const s=SNAPSHOTS[idx];
+  if(!s)return;
+  // Set camera to snapshot camera state
+  rotY=s.camState.rotY; rotX=s.camState.rotX;
+  // If truck still exists, select it and show its state at snapshot time (display only)
+  if(FLEET[s.truckId]) selectTruck(s.truckId);
+  switchTab('snaps');
+  showSnapOverlay(s);
+  logWrite(`SNAPSHOT RESTORED: ${s.ts} — ${s.partLabel} on ${s.truckId}`);
+}
+
+function clearSnapshots(){
+  SNAPSHOTS.length=0; selectedSnap=null;
+  renderSnapshots();
+}
+
+const LIVEBAR_METRICS=[
+  {l:'RPM',k:'rpm',dec:0},{l:'MPH',k:'speed',dec:0},{l:'LOAD%',k:'load',dec:0},
+  {l:'BOOST',k:'boost',dec:1},{l:'CLT°',k:'coolant',dec:0},{l:'OIL°',k:'oilTemp',dec:0},
+  {l:'MAF',k:'maf',dec:0},{l:'RAIL',k:'fuelPres',dec:0},{l:'DPF%',k:'dpf',dec:0},
+  {l:'VOLT',k:'voltage',dec:1},{l:'TIM°',k:'timing',dec:1},{l:'EGR%',k:'egr',dec:0},
+];
+const PID_FLAT=()=>[...PID_DEFS.core,...PID_DEFS.thermal,...PID_DEFS.fuel,...PID_DEFS.after];
+
+function renderLiveBar(){
+  const d=selectedTruck?FLEET[selectedTruck].data:ZERO_DATA();
+  document.getElementById('eng-livebar').innerHTML=LIVEBAR_METRICS.map(m=>{
+    const v=d[m.k]??0, def=PID_FLAT().find(x=>x.k===m.k), cls=def?pidClass(def,v):'';
+    return `<div class="lbm"><div class="lbm-l">${m.l}</div><div class="lbm-v ${cls}">${fv(v,m.dec)}</div></div>`;
+  }).join('');
+}
+
+function render3DLabel(){
+  const t=selectedTruck?FLEET[selectedTruck]:null;
+  document.getElementById('etl-id').textContent=t?t.id:'— SELECT TRUCK —';
+  document.getElementById('etl-name').textContent=t?t.engine:'';
+  document.getElementById('etl-mode').textContent=t?MODES[t.modeIdx||0].toUpperCase():'';
+  document.getElementById('eng-rpm-val').textContent=t?fv(t.data.rpm,0):'0';
+  document.getElementById('eb-type').textContent='INLINE-6';
+}
+
+function renderAll(){
+  renderFleet();
+  renderDiag();
+  renderParts();
+  renderLiveBar();
+  render3DLabel();
+  renderSnapshots();
+  updateTTFDisplay();
+}
+
+/* ════════════════════════════════════════════════════════
+   INTERACTION
+════════════════════════════════════════════════════════ */
+function selectTruck(id){selectedTruck=id;renderAll();}
+
+function addTruck(){
+  const n=Object.keys(FLEET).length+1;
+  const id=`T-${String(n).padStart(3,'0')}`;
+  FLEET[id]=mkTruck({id,name:`Custom Unit ${n}`,engine:'Cummins X15'});
+  renderAll();
+}
+
+function clearDTC(truckId,idx){FLEET[truckId].dtcs.splice(idx,1);renderAll();}
+function clearAllDTCs(){Object.values(FLEET).forEach(t=>t.dtcs=[]);renderAll();logWrite('All DTCs cleared.');}
+
+function exportFleet(){
+  const data=JSON.stringify(Object.values(FLEET).map(t=>({
+    id:t.id,name:t.name,vin:t.vin,engine:t.engine,
+    online:t.online,data:t.data,health:t.health,dtcs:t.dtcs,
+    snapshots:SNAPSHOTS.filter(s=>s.truckId===t.id),
+  })),null,2);
+  const a=Object.assign(document.createElement('a'),{
+    href:URL.createObjectURL(new Blob([data],{type:'application/json'})),
+    download:'ironclad_fleet_'+Date.now()+'.json',
+  });
+  a.click(); URL.revokeObjectURL(a.href);
+  logWrite('Fleet + health + snapshots exported.');
+}
+
+/* ════════════════════════════════════════════════════════
+   READ / WRITE
+════════════════════════════════════════════════════════ */
+function logWrite(msg){
+  const el=document.getElementById('write-log'); if(!el)return;
+  el.textContent=`[${new Date().toLocaleTimeString()}] ${msg}\n`+el.textContent;
+}
+
+function getTargetTruck(){
+  const tid=document.getElementById('wr-truck-sel').value;
+  if(!tid){logWrite('No truck selected.');return null;}
+  return FLEET[tid]||null;
+}
+
+function readPID(){
+  const t=getTargetTruck();if(!t)return;
+  const pid=document.getElementById('wr-pid-sel').value;
+  const MAP={'010C':'rpm','010D':'speed','0105':'coolant','0104':'load','0110':'maf','0123':'fuelPres','015C':'oilTemp','015D':'timing','017C':'dpfDelta','0142':'voltage'};
+  if(pid==='03') logWrite(`READ ${t.id} DTCs → ${t.dtcs.length?t.dtcs.map(x=>x.code).join(', '):'No faults'}`);
+  else if(pid==='09 02') logWrite(`READ ${t.id} VIN → ${t.vin}`);
+  else{const key=MAP[pid];logWrite(`READ ${t.id} PID ${pid} → ${key&&t.data[key]!=null?fv(t.data[key],2):'N/A'}`);}
+}
+
+function readVIN(){const t=getTargetTruck();if(!t)return;logWrite(`VIN ${t.id} → ${t.vin}`);}
+
+function readFreezeFrame(){
+  const t=getTargetTruck();if(!t)return;
+  const d=t.data;
+  logWrite(`FREEZE ${t.id}: RPM=${fv(d.rpm,0)} LOAD=${fv(d.load,1)}% CLT=${fv(d.coolant,0)}°C BOOST=${fv(d.boost,1)}psi DPF=${fv(d.dpf,0)}%`);
+}
+
+function writeClearDTCs(){const t=getTargetTruck();if(!t)return;const n=t.dtcs.length;t.dtcs=[];logWrite(`WRITE ${t.id}: Cleared ${n} DTC(s).`);renderAll();}
+function writeResetAdapts(){const t=getTargetTruck();if(!t)return;logWrite(`WRITE ${t.id}: LTFT, STFT, MAF learns cleared. Cycle key.`);}
+function writeDPFRegen(){const t=getTargetTruck();if(!t)return;t.forcedMode=MODES.indexOf('regen');setTimeout(()=>{if(t)t.forcedMode=null;},30000);logWrite(`WRITE ${t.id}: DPF forced regen active 30s.`);}
+function writeEGRReset(){const t=getTargetTruck();if(!t)return;t.data.egr=18;logWrite(`WRITE ${t.id}: EGR valve reset.`);}
+function writeCustom(){const cmd=document.getElementById('custom-cmd').value.trim().toUpperCase();const tid=document.getElementById('wr-truck-sel').value;if(!cmd){logWrite('Enter a command.');return;}logWrite(`SEND ${tid||'ALL'}: ${cmd} → OK (sim)`);}
+
+/* ════════════════════════════════════════════════════════
+   ADAPTER
+════════════════════════════════════════════════════════ */
+function selectAdapter(type){
+  activeAdapter=type;
+  document.querySelectorAll('.adapter-card').forEach(c=>c.classList.remove('active-adapter'));
+  document.getElementById('adp-'+type)?.classList.add('active-adapter');
+  document.getElementById('hd-adapter').textContent=type.toUpperCase();
+}
+
+async function connectAdapter(){
+  const type=activeAdapter;
+  if(type==='elm327'){
+    if(!('serial'in navigator)){logWrite('Web Serial unavailable. Chrome/Edge on HTTPS.');return;}
+    try{
+      const port=await navigator.serial.requestPort();
+      await port.open({baudRate:parseInt(document.getElementById('adp-baud').value)||38400});
+      document.getElementById('adp-elm327-s').textContent='Connected';
+      document.getElementById('adp-elm327-s').className='ac-status ok';
+      document.getElementById('hd-conn').className='hdot on';
+      document.getElementById('hd-conn-lbl').textContent='ELM327 LIVE';
+      logWrite('ELM327 connected.');
+    }catch(e){logWrite('Serial error: '+e.message);}
+  }else if(type==='bluetooth'){
+    if(!('bluetooth'in navigator)){logWrite('Web Bluetooth unavailable.');return;}
+    try{
+      await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['0000fff0-0000-1000-8000-00805f9b34fb']});
+      document.getElementById('adp-bt-s').textContent='Connected';
+      document.getElementById('adp-bt-s').className='ac-status ok';
+      logWrite('Bluetooth OBD connected.');
+    }catch(e){logWrite('BT error: '+e.message);}
+  }else if(type==='wifi'){
+    logWrite(`WiFi OBD: ws://${document.getElementById('adp-wifi-ip').value||'192.168.0.10:35000'} — bridge required.`);
+    document.getElementById('adp-wifi-s').textContent='Bridge required';
+  }else if(type==='nexiq'){
+    logWrite('Nexiq: Node.js server + RP1210 drivers. npm start.');
+    document.getElementById('adp-nexiq-s').textContent='Server required';
+  }else if(type==='rp1210'){
+    logWrite('RP1210: set COM port in .env, npm start.');
+    document.getElementById('adp-rp1210-s').textContent='Server required';
+  }else if(type==='sim'){
+    if(!simAllRunning)toggleSimAll();
+    document.getElementById('adp-sim-s').textContent='Running';
+    document.getElementById('adp-sim-s').className='ac-status ok';
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   TAB SWITCH
+════════════════════════════════════════════════════════ */
+const TAB_IDS=['fleet','diag','parts','stress','snaps','write','adapter','ai'];
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',TAB_IDS[i]===name));
+  document.querySelectorAll('.tpanel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name)?.classList.add('active');
+  if(name==='parts')renderParts();
+  if(name==='snaps')renderSnapshots();
+  if(name==='stress')updateTTFDisplay();
+}
+
+/* ════════════════════════════════════════════════════════
+   AI
+════════════════════════════════════════════════════════ */
+function addAIMsg(role,text){
+  const el=document.getElementById('ai-messages');
+  const d=document.createElement('div');
+  d.className='amsg '+role; d.textContent=text;
+  el.appendChild(d); el.scrollTop=el.scrollHeight;
+}
+
+function buildFleetSnapshot(){
+  const lines=Object.values(FLEET).filter(t=>t.online).map(t=>{
+    const d=t.data, h=t.health;
+    const worstPart=Object.entries(h).sort((a,b)=>a[1].h-b[1].h)[0];
+    return `${t.id}(${t.engine}): RPM=${fv(d.rpm,0)} LOAD=${fv(d.load,0)}% CLT=${fv(d.coolant,0)}°C BOOST=${fv(d.boost,1)}psi DPF=${fv(d.dpf,0)}% WORST_PART=${PART_TTF_BASE[worstPart[0]]?.label}@${Math.round(worstPart[1].h*100)}% FAULTS=${t.dtcs.map(x=>x.code).join(',')||'none'}`;
+  });
+  const snapSummary=SNAPSHOTS.slice(0,5).map(s=>`${s.truckId}/${s.partLabel}/${s.severity}@${s.ts}`).join(', ');
+  return `IRONCLAD FLEET (${lines.length}/${Object.keys(FLEET).length} online):\n${lines.join('\n')}\nRECENT_FAILURES: ${snapSummary||'none'}`;
+}
+
+async function aiAnalyzeAll(){
+  const key=document.getElementById('ai-key').value.trim();
+  if(!key){addAIMsg('err','Paste Claude API key.');return;}
+  switchTab('ai');
+  addAIMsg('user','[Fleet + Parts Health Auto-Analysis]');
+  await callClaude(key,buildFleetSnapshot(),true);
+}
+
+async function sendAI(){
+  const key=document.getElementById('ai-key').value.trim();
+  if(!key){addAIMsg('err','API key required.');return;}
+  const p=document.getElementById('ai-prompt').value.trim(); if(!p)return;
+  document.getElementById('ai-prompt').value='';
+  addAIMsg('user',p);
+  await callClaude(key,buildFleetSnapshot()+'\n\nUser: '+p,false);
+}
+
+async function callClaude(key,content,isAuto){
+  if(isAuto)aiHistory.length=0;
+  aiHistory.push({role:'user',content});
+  document.getElementById('hd-ai').textContent='thinking…';
+  document.getElementById('hd-ai').style.color='var(--warn)';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',max_tokens:1000,
+        system:'You are IRONCLAD AI — Class-8 diesel fleet diagnostics expert. J1939, SAE J1979, RP1210, predictive maintenance. You receive live PID data plus parts health % and time-to-failure estimates. Format: part at risk → failure mode → risk → action → timeline. Flag cross-fleet patterns. Terse.',
+        messages:aiHistory.slice(-12),
+      }),
+    });
+    const data=await res.json();
+    if(data.error){addAIMsg('err',data.error.message);document.getElementById('hd-ai').textContent='error';document.getElementById('hd-ai').style.color='var(--danger)';return;}
+    const reply=data.content.map(b=>b.text||'').join('');
+    aiHistory.push({role:'assistant',content:reply});
+    addAIMsg('ai',reply);
+    document.getElementById('hd-ai').textContent='ready';
+    document.getElementById('hd-ai').style.color='var(--g1)';
+  }catch(e){
+    addAIMsg('err',e.message);
+    document.getElementById('hd-ai').textContent='offline';
+    document.getElementById('hd-ai').style.color='var(--textDim)';
+  }
+}
+
+document.getElementById('ai-prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAI();}});
+
+/* ════════════════════════════════════════════════════════
+   BOOT
+════════════════════════════════════════════════════════ */
+selectAdapter('sim');
+addAIMsg('sys','IRONCLAD Fleet v3. Parts health + predictive TTF + failure snapshots active. Start simulation to begin wear accumulation.');
+renderAll();
+</script>
+</body>
+</html>
